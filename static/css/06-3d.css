@@ -1,0 +1,60 @@
+
+/* =========================================================
+   MOTOR DE ÓRBITA 3D TIPO GOOGLE EARTH / CAD
+   ========================================================= */
+body {
+  perspective: 1800px;
+  perspective-origin: 50% 45%;
+}
+
+/* =========================================================
+   VISTA EXPLOSIVA DE ESTRATOS 3D (OPTIMIZADA PARA GPU)
+   ========================================================= */
+#escenario-3d {
+  transform-style: preserve-3d;
+  transform-origin: 50vw 50vh;
+  will-change: transform;
+  width: max-content;
+  min-width: 100%;
+}
+
+/* En modo 3D bloqueamos el scroll nativo y navegamos por GPU */
+body.modo-estratos-3d {
+  overflow: hidden !important;
+  height: 100vh !important;
+}
+
+body.modo-estratos-3d #principal,
+body.modo-estratos-3d .capa-temario {
+  display: block !important;
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  opacity: 0.90;
+  pointer-events: auto;
+  will-change: transform;
+}
+
+/* Quitamos sombras y filtros internos en 3D para multiplicar los FPS en GPU */
+body.modo-estratos-3d .lamina-a2,
+body.modo-estratos-3d .tree-branch,
+body.modo-estratos-3d .card,
+body.modo-estratos-3d .branch-header {
+  box-shadow: none !important;
+}
+
+/* Contorno nítido por estrato para distinguir cada capa sin gastar GPU */
+body.modo-estratos-3d #principal { outline: 4px solid #0284c7; }
+body.modo-estratos-3d .capa-temario { outline: 4px solid #475569; }
+
+
+#principal,
+.capa-temario {
+  transform-style: preserve-3d;
+}
+
+/* Sombra proyectada cuando el lienzo está inclinado en 3D */
+.lienzo-3d-activo .lamina-a2,
+.lienzo-3d-activo .tree-branch {
+  box-shadow: 0 18px 36px rgba(15, 23, 42, 0.22);
+}
