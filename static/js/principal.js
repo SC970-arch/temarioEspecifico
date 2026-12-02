@@ -1,14 +1,22 @@
+// =========================================================
+// 00. INICIALIZACIÓN
+// =========================================================
+
 document.addEventListener('DOMContentLoaded', () => {
     
     document.querySelectorAll('#caja-control-flotante-fija, #marco-botonera-ley, #botonera-control-ley, #panel-esquema-excel, #area-lectura-arbol, #btn-guardar-flotante-disco, #btn-toggle-lateral, #panel-lateral-deslizante, #ctx-examen').forEach(el => el.remove());
 
     const mainContent = document.getElementById('principal') || document.body;
 
-    // =========================================================
-    // 00. ESTADO GLOBAL MULTICAPA Y CONVERSOR A LÁMINAS A2
-    // =========================================================
+// =========================================================
+// 01. ESTADO GLOBAL
+// =========================================================
     let capaActiva = 1;
     const memoriaCapas = {};
+
+// =========================================================
+// 02. MULTICAPA
+// =========================================================
 
     function obtenerContenedorCapa(num) {
         return (num === 1) ? document.getElementById('principal') : document.getElementById('capa-' + num);
@@ -20,7 +28,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         return memoriaCapas[num];
     }
-
+// =========================================================
+// 03. CONSTRUCTOR DE MURALES
+// =========================================================
     function construirMuralesTodasLasCapas() {
         const paletaRamas = ['branch-1', 'branch-2', 'branch-3', 'branch-4', 'branch-5'];
 
@@ -160,7 +170,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     construirMuralesTodasLasCapas();
 
-    // 01. INYECCIÓN DEL GLOBO DE EDICIÓN FLOTANTE
+// =========================================================
+// 04. GLOBO DE EDICIÓN
+// =========================================================
     let bloqueEditandoActual = null;
     let tocandoMenu = false;
 
@@ -256,7 +268,10 @@ document.addEventListener('DOMContentLoaded', () => {
         temporizadorSeleccion = setTimeout(actualizarPosicionGlobo, 70);
     });
 
-    // 03. CONTROL REUTILIZABLE DEL MODO EDICIÓN HÍBRIDO (PC Y MÓVIL)
+
+// =========================================================
+// 05. MODO EDICIÓN
+// =========================================================
     function activarModoEdicion(elemento, desdeMovil = false) {
         if (!elemento) return;
 
@@ -447,7 +462,9 @@ document.addEventListener('DOMContentLoaded', () => {
         desactivarModoEdicion();
     });
 
-    // 04. HISTORIAL DE DESHACER (CTRL + Z)
+// =========================================================
+// 06. HISTORIAL
+// =========================================================
     const pilaDeshacer = [];
     const LIMITE_HISTORIAL = 15;
 
@@ -479,7 +496,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-    // 07. ATAJOS DE TECLADO
+// =========================================================
+// 07. ATAJOS DE TECLADO
+// =========================================================
     window.addEventListener('keydown', (e) => {
         if (e.altKey && (e.key === '1' || e.code === 'Digit1')) { e.preventDefault(); aplicarClaseASeleccion('cl1'); }
         if (e.altKey && (e.key === '2' || e.code === 'Digit2')) { e.preventDefault(); aplicarClaseASeleccion('cl2'); }
@@ -511,8 +530,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }, true);
 
-
-    // 10. GUARDADO LIMPIO QUIRÚRGICO POR CAPA ACTIVA (1..8)
+// =========================================================
+// 08. GUARDADO
+// =========================================================
     async function ejecutarGuardadoInteligente() {
         desactivarModoEdicion();
         if (document.activeElement && typeof document.activeElement.blur === 'function') {
