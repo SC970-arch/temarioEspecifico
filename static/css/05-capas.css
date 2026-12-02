@@ -1,174 +1,247 @@
 /* =========================================================
-     CAPAS 2..8: MURAL ESPACIAL DE LÁMINAS (PLANO 7x3 / 8x4)
-     ========================================================= */
-  .capa-temario {
-    display: block;
-    width: max-content;
-    min-width: 100%;
-    transform-origin: 0 0;
-    padding: 24px;
+   CAPAS DEL TEMARIO
+========================================================= */
+
+.capa-temario {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  transform-origin: 0 0;
+  padding: 24px;
+}
+
+
+/* =========================================================
+   MURAL DE LÁMINAS
+========================================================= */
+
+.mural-laminas {
+  display: grid;
+  grid-template-columns: repeat(7, max-content);
+  gap: 48px;
+  align-items: start;
+  width: max-content;
+}
+
+.lamina-a2 {
+  background: #ffffff;
+  border: 2px solid #334155;
+  border-radius: 6px;
+  padding: 12px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.10);
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  width: max-content;
+
+  content-visibility: auto;
+  contain-intrinsic-size: 1100px 950px;
+}
+
+
+/* =========================================================
+   CABECERAS DE LÁMINA
+========================================================= */
+
+.lamina-a2 > h2 {
+  background-color: #ffffff;
+  color: #0f172a;
+
+  border: 2px solid #333333;
+  border-left: 8px solid #003399;
+
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-transform: uppercase;
+
+  margin: 0;
+  padding: 6px 12px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+
+  box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+}
+
+.lamina-a2 > h2.tema-verde {
+  border-left-color: #16a34a;
+}
+
+.lamina-a2 > h2.tema-naranja {
+  border-left-color: #ea580c;
+}
+
+.lamina-a2 > h2.tema-rojo {
+  border-left-color: #e11d48;
+}
+
+
+/* =========================================================
+   DISTRIBUCIÓN INTERNA DE LÁMINAS
+========================================================= */
+
+.lamina-a2 .c2,
+.lamina-a2 .c3 {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+  width: max-content;
+}
+
+.lamina-a2 .tree-branch {
+  width: 310px;
+  padding: 6px;
+  gap: 6px;
+}
+
+
+/* =========================================================
+   AJUSTES TIPOGRÁFICOS DE LÁMINA
+========================================================= */
+
+.lamina-a2 .card p,
+.lamina-a2 .card li,
+.lamina-a2 .card td,
+.lamina-a2 .card th {
+  font-size: 7.2pt;
+  line-height: 1.15;
+  margin: 1px 0;
+}
+
+.lamina-a2 .card ul,
+.lamina-a2 .card ol {
+  padding-left: 14px;
+  margin: 2px 0;
+}
+
+.lamina-a2 .card h4 {
+  color: var(--primary);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--primary-light);
+  padding-bottom: 2px;
+  margin: 0 0 3px 0;
+}
+
+.lamina-a2 .sub-block h5,
+.lamina-a2 .sub-block h6 {
+  font-size: 0.74rem;
+  color: #1e293b;
+  margin: 0 0 2px 0;
+}
+
+
+/* =========================================================
+   NAVEGACIÓN ENTRE CAPAS
+========================================================= */
+
+.btn-salto-capa,
+.btn-tarjeta-esquema {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+
+  background-color: #0284c7;
+  color: #ffffff !important;
+
+  border: none;
+  border-radius: 4px;
+
+  padding: 2px 6px;
+  margin: 0 2px;
+
+  font-size: 0.7rem;
+  font-weight: 600;
+
+  cursor: pointer;
+  user-select: none;
+
+  vertical-align: middle;
+}
+
+.btn-salto-capa:hover,
+.btn-tarjeta-esquema:hover {
+  background-color: #0369a1;
+}
+
+
+/* =========================================================
+   DESTELLO DE ENFOQUE
+========================================================= */
+
+@keyframes destelloDestino {
+  0% {
+    outline: 4px solid #0284c7;
+    box-shadow: 0 0 24px rgba(2, 132, 199, 0.6);
   }
 
-  .mural-laminas {
-    display: grid;
-    grid-template-columns: repeat(7, max-content);
-    gap: 48px;
-    align-items: start;
-    width: max-content;
+  100% {
+    outline: 0 solid transparent;
+    box-shadow: none;
   }
+}
 
-  .lamina-a2 {
-    background: #ffffff;
-    border: 2px solid #334155;
-    border-radius: 6px;
-    padding: 12px;
-    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.10);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    width: max-content;
-    content-visibility: auto;
-    contain-intrinsic-size: 1100px 950px;
-  }
+.tarjeta-enfocada {
+  animation: destelloDestino 2.2s ease-out forwards;
+}
 
-  .lamina-a2 > h2 {
-    background-color: #ffffff;
-    color: #0f172a;
-    border: 2px solid #333333;
-    border-left: 8px solid #003399;
-    font-size: 0.95rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    margin: 0;
-    padding: 6px 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.06);
-  }
 
-  .lamina-a2 > h2.tema-verde   { border-left-color: #16a34a; }
-  .lamina-a2 > h2.tema-naranja { border-left-color: #ea580c; }
-  .lamina-a2 > h2.tema-rojo    { border-left-color: #e11d48; }
+/* =========================================================
+   PORTALES
+========================================================= */
 
-  .lamina-a2 .c2,
-  .lamina-a2 .c3 {
-    display: flex;
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 12px;
-    width: max-content;
-  }
+.btn-portal {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
 
-  .lamina-a2 .tree-branch {
-    width: 310px;
-    padding: 6px;
-    gap: 6px;
-  }
+  background-color: #0284c7;
+  color: #ffffff !important;
 
-  .lamina-a2 .card p,
-  .lamina-a2 .card li,
-  .lamina-a2 .card td,
-  .lamina-a2 .card th {
-    font-size: 7.2pt;
-    line-height: 1.15;
-    margin: 1px 0;
-  }
+  border: none;
+  border-radius: 3px;
 
-  .lamina-a2 .card ul,
-  .lamina-a2 .card ol {
-    padding-left: 14px;
-    margin: 2px 0;
-  }
+  padding: 1px 5px;
+  margin: 0 3px;
 
-  .lamina-a2 .card h4 {
-    color: var(--primary);
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    border-bottom: 1px solid var(--primary-light);
-    padding-bottom: 2px;
-    margin: 0 0 3px 0;
-  }
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.2;
 
-  .lamina-a2 .sub-block h5,
-  .lamina-a2 .sub-block h6 {
-    font-size: 0.74rem;
-    color: #1e293b;
-    margin: 0 0 2px 0;
-  }
+  cursor: pointer;
+  user-select: none;
+  vertical-align: baseline;
 
-  .btn-salto-capa,
-  .btn-tarjeta-esquema {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    background-color: #0284c7;
-    color: #ffffff !important;
-    border: none;
-    border-radius: 4px;
-    padding: 2px 6px;
-    margin: 0 2px;
-    font-size: 0.7rem;
-    font-weight: 600;
-    cursor: pointer;
-    vertical-align: middle;
-    user-select: none;
-  }
+  box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+}
 
-  .btn-salto-capa:hover,
-  .btn-tarjeta-esquema:hover {
-    background-color: #0369a1;
-  }
+.btn-portal:hover {
+  background-color: #0369a1;
+}
 
-  @keyframes destelloDestino {
-    0%   { outline: 4px solid #0284c7; box-shadow: 0 0 24px rgba(2, 132, 199, 0.6); }
-    100% { outline: 0px solid transparent; box-shadow: none; }
-  }
+.btn-portal.portal-retorno {
+  background-color: #475569;
+}
 
-  .tarjeta-enfocada {
-    animation: destelloDestino 2.2s ease-out forwards;
-  }
+.btn-portal.portal-retorno:hover {
+  background-color: #1e293b;
+}
 
-  /* Puertas / Portales bidireccionales cosidos en el texto */
-  .btn-portal {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    background-color: #0284c7;
-    color: #ffffff !important;
-    border: none;
-    border-radius: 3px;
-    padding: 1px 5px;
-    margin: 0 3px;
-    font-size: 0.68rem;
-    font-weight: 700;
-    line-height: 1.2;
-    cursor: pointer;
-    vertical-align: baseline;
-    user-select: none;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.12);
-  }
+[contenteditable="true"] .btn-portal {
+  pointer-events: none;
+  opacity: 0.85;
+}
 
-  .btn-portal:hover {
-    background-color: #0369a1;
-  }
 
-  .btn-portal.portal-retorno {
-    background-color: #475569;
-  }
+/* =========================================================
+   ESQUEMAS VISUALES
+========================================================= */
 
-  .btn-portal.portal-retorno:hover {
-    background-color: #1e293b;
-  }
-
-  [contenteditable="true"] .btn-portal {
-    pointer-events: none;
-    opacity: 0.85;
-  }
-  /* =========================================================
-   ESQUEMAS VISUALES (VENTANA EMERGENTE Y CAPA RESÚMENES)
-   ========================================================= */
 .contenedor-historia-visual {
   display: flex;
   flex-direction: column;
@@ -190,17 +263,26 @@
 .tarjeta-paso.paso-4 { border-left-color: #d97706; }
 .tarjeta-paso.paso-5 { border-left-color: #7c3aed; }
 
-/* Jerarquía principal: badge-paso como cabecera destacada */
+
+/* =========================================================
+   BADGES DE PASO
+========================================================= */
+
 .badge-paso {
   display: inline-block;
+
   background-color: #1e293b;
   color: #ffffff;
+
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.3px;
+
   padding: 3px 8px;
   border-radius: 4px;
+
   margin-bottom: 4px;
+
   text-transform: uppercase;
 }
 
@@ -210,6 +292,11 @@
 .tarjeta-paso.paso-4 .badge-paso { background-color: #92400e; }
 .tarjeta-paso.paso-5 .badge-paso { background-color: #5b21b6; }
 
+
+/* =========================================================
+   CONTENIDO DE PASOS
+========================================================= */
+
 .icono-paso {
   display: inline-block;
   font-size: 1rem;
@@ -217,21 +304,12 @@
   vertical-align: middle;
 }
 
-/* Subtítulo secundario: h4 subordinado al badge-paso */
 .contenido-paso h4 {
   font-size: 0.78rem !important;
   font-weight: 700 !important;
   color: #475569 !important;
   font-style: italic;
-  margin: 2px 0 4px 0 !important;
-  padding: 0 !important;
-  border: none !important;
-  text-transform: none !important;
-}
 
-.contenido-paso p {
-  font-size: 0.78rem;
-  line-height: 1.25;
-  color: #1f2937;
-  margin: 2px 0;
-}
+  margin: 2px 0 4px 0 !important;
+
+  padding: 0

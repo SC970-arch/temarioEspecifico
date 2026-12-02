@@ -1,136 +1,250 @@
+/* =====================================================
+   ESTRUCTURA DEL ÁRBOL
+===================================================== */
 
-  .tree-container-row {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    align-items: flex-start;
-    gap: 32px;
-    width: max-content;
-    margin: 0 0 24px 0;
-  }
+.tree-container-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 32px;
+  width: max-content;
+  margin: 0 0 24px 0;
+}
 
-  .tree-wrapper {
-    flex: 0 0 auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin: 0;
-  }
+.tree-wrapper {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+}
 
-  .root-header {
-    text-align: center;
-    margin-bottom: 12px;
-    width: 100%;
-  }
+.root-header {
+  text-align: center;
+  margin-bottom: 12px;
+  width: 100%;
+}
 
-  .root-title {
-    display: inline-block;
-    border: 2px solid var(--border);
-    background: #ffffff;
-    padding: 4px 20px;
-    font-weight: bold;
-    font-size: 1.1rem;
-    text-transform: uppercase;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-  }
+.root-title {
+  display: inline-block;
+  border: 2px solid var(--border);
+  background: #ffffff;
+  padding: 4px 20px;
+  font-weight: bold;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
 
-  .tree-grid {
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-start;
-    align-items: flex-start;
-    gap: 16px;
-    width: max-content;
-  }
+.tree-grid {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 16px;
+  width: max-content;
+}
 
-  .tree-branch {
-    width: 330px;
-    flex-shrink: 0;
-    height: auto;
-    max-height: none;
-    overflow: visible;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    padding: 8px;
-    border-radius: 6px;
-    background-color: transparent;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.06);
-    box-sizing: border-box;
-  }
 
-  .tree-branch.branch-1 { border: 1.5px solid #93c5fd; }
-  .tree-branch.branch-2 { border: 1.5px solid #fca5a5; }
-  .tree-branch.branch-3 { border: 1.5px solid #86efac; }
-  .tree-branch.branch-4 { border: 1.5px solid #fde047; }
-  .tree-branch.branch-5 { border: 1.5px solid #c4b5fd; }
+/* =====================================================
+   COLUMNAS DEL ÁRBOL
+===================================================== */
 
-  .branch-header {
-    border: 2px solid var(--border);
-    text-align: center;
-    font-weight: bold;
-    padding: 5px;
-    text-transform: uppercase;
-    font-size: 0.85rem;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-  }
+.tree-branch {
+  width: 330px;
+  flex-shrink: 0;
+  height: auto;
+  max-height: none;
+  overflow: visible;
 
-  .tree-branch.branch-1 .branch-header { background-color: #bfdbfe; color: #1e40af; }
-  .tree-branch.branch-2 .branch-header { background-color: #fecdd3; color: #9f1239; }
-  .tree-branch.branch-3 .branch-header { background-color: #bbf7d0; color: #166534; }
-  .tree-branch.branch-4 .branch-header { background-color: #fef08a; color: #854d0e; }
-  .tree-branch.branch-5 .branch-header { background-color: #ddd6fe; color: #5b21b6; }
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 
-  .card {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 3px;
-    padding: 6px 8px;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-    text-align: left;
-  }
+  padding: 8px;
+  border-radius: 6px;
 
-  .card.accent-border { border-top: 3px solid var(--accent); }
-  .card.secondary-border { border-top: 3px solid var(--secondary); }
- 
-  .card.borde-verde     { border-color: #22c55e; }
-  .card.borde-amarillo  { border-color: #eab308; }
-  .card.borde-rojo      { border-color: #ef4444; }
-  .card.borde-azul      { border-color: #3b82f6; }
+  background-color: transparent;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
 
-  .card h2, .card h3 {
-    color: var(--primary);
-    font-size: 0.88rem;
-    margin: 0 0 4px 0;
-    padding-bottom: 2px;
-    border-bottom: 1px solid var(--primary-light);
-    text-transform: uppercase;
-    text-align: left;
-  }
+  box-sizing: border-box;
+}
 
-  .legal-ref {
-    background-color: var(--primary-light);
-    color: var(--primary);
-    font-weight: 600;
-    font-size: 0.72rem;
-    padding: 1px 4px;
-    border-radius: 2px;
-    display: inline-block;
-    margin-bottom: 3px;
-  }
+.tree-branch.branch-1 {
+  border: 1.5px solid #93c5fd;
+}
 
-  
-  .sub-block {
-    background: #f9fafb;
-    border: 1px solid var(--border-light);
-    border-radius: 3px;
-    padding: 4px 6px;
-    margin-top: 4px;
-    text-align: left;
-  }
+.tree-branch.branch-2 {
+  border: 1.5px solid #fca5a5;
+}
 
-  .sub-block h4 { margin: 0 0 2px 0; font-size: 0.8rem; color: var(--text); text-align: left; }
+.tree-branch.branch-3 {
+  border: 1.5px solid #86efac;
+}
 
-  .cl1 { background-color: #fef08a !important; color: #000000 !important; padding: 1px 3px; border-radius: 3px; font-weight: bold; }
-  .cl2 { background-color: #e2e8f0 !important; color: #0f172a !important; padding: 1px 3px; border-radius: 3px; font-weight: normal !important; }
+.tree-branch.branch-4 {
+  border: 1.5px solid #fde047;
+}
+
+.tree-branch.branch-5 {
+  border: 1.5px solid #c4b5fd;
+}
+
+
+/* =====================================================
+   CABECERAS DE RAMA
+===================================================== */
+
+.branch-header {
+  border: 2px solid var(--border);
+  text-align: center;
+  font-weight: bold;
+  padding: 5px;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.tree-branch.branch-1 .branch-header {
+  background-color: #bfdbfe;
+  color: #1e40af;
+}
+
+.tree-branch.branch-2 .branch-header {
+  background-color: #fecdd3;
+  color: #9f1239;
+}
+
+.tree-branch.branch-3 .branch-header {
+  background-color: #bbf7d0;
+  color: #166534;
+}
+
+.tree-branch.branch-4 .branch-header {
+  background-color: #fef08a;
+  color: #854d0e;
+}
+
+.tree-branch.branch-5 .branch-header {
+  background-color: #ddd6fe;
+  color: #5b21b6;
+}
+
+
+/* =====================================================
+   TARJETAS
+===================================================== */
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 6px 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  text-align: left;
+}
+
+.card.accent-border {
+  border-top: 3px solid var(--accent);
+}
+
+.card.secondary-border {
+  border-top: 3px solid var(--secondary);
+}
+
+
+/* =====================================================
+   VARIANTES DE TARJETA
+===================================================== */
+
+.card.borde-verde {
+  border-color: #22c55e;
+}
+
+.card.borde-amarillo {
+  border-color: #eab308;
+}
+
+.card.borde-rojo {
+  border-color: #ef4444;
+}
+
+.card.borde-azul {
+  border-color: #3b82f6;
+}
+
+
+/* =====================================================
+   TÍTULOS DE TARJETA
+===================================================== */
+
+.card h2,
+.card h3 {
+  color: var(--primary);
+  font-size: 0.88rem;
+  margin: 0 0 4px 0;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--primary-light);
+  text-transform: uppercase;
+  text-align: left;
+}
+
+
+/* =====================================================
+   REFERENCIAS LEGALES
+===================================================== */
+
+.legal-ref {
+  background-color: var(--primary-light);
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 0.72rem;
+  padding: 1px 4px;
+  border-radius: 2px;
+  display: inline-block;
+  margin-bottom: 3px;
+}
+
+
+/* =====================================================
+   SUBBLOQUES
+===================================================== */
+
+.sub-block {
+  background: #f9fafb;
+  border: 1px solid var(--border-light);
+  border-radius: 3px;
+  padding: 4px 6px;
+  margin-top: 4px;
+  text-align: left;
+}
+
+.sub-block h4 {
+  margin: 0 0 2px 0;
+  font-size: 0.8rem;
+  color: var(--text);
+  text-align: left;
+}
+
+
+/* =====================================================
+   ETIQUETAS EN LÍNEA
+===================================================== */
+
+.cl1 {
+  background-color: #fef08a !important;
+  color: #000000 !important;
+  padding: 1px 3px;
+  border-radius: 3px;
+  font-weight: bold;
+}
+
+.cl2 {
+  background-color: #e2e8f0 !important;
+  color: #0f172a !important;
+  padding: 1px 3px;
+  border-radius: 3px;
+  font-weight: normal !important;
+}
