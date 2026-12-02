@@ -1,38 +1,37 @@
-
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-    const selectorTitulos = 'h1, h2, h3, h4, h5, h6';
-    const mainContent = document.getElementById('main-content');
+    document.addEventListener('DOMContentLoaded', () => {
+        const selectorTitulos = 'h1, h2, h3, h4, h5, h6';
+        const mainContent = document.getElementById('main-content');
 
-    // =====================================================================
-    // 00. OPTIMIZACIÓN EN ARRANQUE: EDICIÓN QUIRÚRGICA BAJO DEMANDA
-    // =====================================================================
-    if (mainContent) {
-        mainContent.removeAttribute('contenteditable');
+        // =====================================================================
+        // 00. OPTIMIZACIÓN EN ARRANQUE: EDICIÓN QUIRÚRGICA BAJO DEMANDA
+        // =====================================================================
+        if (mainContent) {
+            mainContent.removeAttribute('contenteditable');
 
-        mainContent.addEventListener('dblclick', (e) => {
-            const bloque = e.target.closest('p, li, h1, h2, h3, h4, h5, h6, td, th');
-            if (bloque) {
-                guardarEstadoHistorial();
-                bloque.setAttribute('contenteditable', 'true');
-                bloque.focus();
-                bloque.addEventListener('blur', () => {
-                    bloque.removeAttribute('contenteditable');
-                }, { once: true });
-            }
-        });
-    }
+            mainContent.addEventListener('dblclick', (e) => {
+                const bloque = e.target.closest('p, li, h1, h2, h3, h4, h5, h6, td, th');
+                if (bloque) {
+                    guardarEstadoHistorial();
+                    bloque.setAttribute('contenteditable', 'true');
+                    bloque.focus();
+                    bloque.addEventListener('blur', () => {
+                        bloque.removeAttribute('contenteditable');
+                    }, {once: true});
+                }
+            });
+        }
 
-    // =====================================================================
-    // 01. INYECCIÓN Y CONFIGURACIÓN DE LA BOTONERA DE CONTROL LATERAL
-    // =====================================================================
-    const botonera = document.createElement('div');
-    botonera.id = 'botonera-control-ley';
-    botonera.setAttribute('contenteditable', 'false');
+        // =====================================================================
+        // 01. INYECCIÓN Y CONFIGURACIÓN DE LA BOTONERA DE CONTROL LATERAL
+        // =====================================================================
+        const botonera = document.createElement('div');
+        botonera.id = 'botonera-control-ley';
+        botonera.setAttribute('contenteditable', 'false');
 
-    let handleArchivoActual = null;
+        let handleArchivoActual = null;
 
-    botonera.innerHTML = `
+        botonera.innerHTML = `
         <button class="btn-pestaña-toggle" id="btn-toggle-pestaña" title="Mostrar/Ocultar herramientas">⚙️</button>
         <div id="mini-caja-tema" contenteditable="false" style="display: inline-flex; align-items: center; gap: 2px; background: #0284c7; padding: 2px 4px; border-radius: 5px;">
             <select id="select-tema-inicial" title="Tema inicial al refrescar" style="height: 26px; border: 1px solid #0369a1; padding: 0 2px; border-radius: 3px; font-size: 11px; outline: none; background: #ffffff !important; color: #000000 !important; cursor: pointer;">
@@ -66,1135 +65,1135 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>		
     `;
 
-    document.body.appendChild(botonera);
+        document.body.appendChild(botonera);
 
-    // Toggle para desplegar/ocultar la botonera lateral
-    document.getElementById('btn-toggle-pestaña').addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        botonera.classList.toggle('menu-abierto');
-        const botonPestaña = document.getElementById('btn-toggle-pestaña');
-        botonPestaña.textContent = botonera.classList.contains('menu-abierto') ? '❌' : '⚙️';
-    });
-
-    // Escuchador para colapsar a H3 el tema aislado
-    const btnColapsarTemaH3 = document.getElementById('btn-colapsar-tema-h3');
-    if (btnColapsarTemaH3) {
-        btnColapsarTemaH3.addEventListener('mousedown', (e) => e.preventDefault());
-        btnColapsarTemaH3.addEventListener('click', (e) => {
+        // Toggle para desplegar/ocultar la botonera lateral
+        document.getElementById('btn-toggle-pestaña').addEventListener('click', (e) => {
             e.preventDefault();
             e.stopPropagation();
-            colapsarTemaAisladoAH3();
+            botonera.classList.toggle('menu-abierto');
+            const botonPestaña = document.getElementById('btn-toggle-pestaña');
+            botonPestaña.textContent = botonera.classList.contains('menu-abierto') ? '❌' : '⚙️';
         });
-    }
-	
-	// Escuchadores para subir/bajar jerarquía del título activo 
-	// subir
-    const btnSubirNivel = document.getElementById('btn-subir-nivel');
-    if (btnSubirNivel) {
-        btnSubirNivel.addEventListener('mousedown', (e) => e.preventDefault());
-        btnSubirNivel.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            cambiarNivelJerarquico(-1); // -1: de H4 a H3 (subir importancia)
-        });
-    }
-	// bajar
-    const btnBajarNivel = document.getElementById('btn-bajar-nivel');
-    if (btnBajarNivel) {
-        btnBajarNivel.addEventListener('mousedown', (e) => e.preventDefault());
-        btnBajarNivel.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            cambiarNivelJerarquico(1); // +1: de H3 a H4 (bajar importancia)
-        });
-    }
 
-	// =====================================================================
-    // 02. GESTIÓN DEL SELECTOR DE TEMAS INICIALES (LOCALSTORAGE)
-    // =====================================================================
-    const selectTema = document.getElementById('select-tema-inicial');
-    if (selectTema) {
-        // Limpiar por si se ejecuta más de una vez al guardar en disco
-        selectTema.innerHTML = '<option value="">-📂Temas-</option>';
-        
-        for (let i = 1; i <= 75; i++) {
-            let num = i < 10 ? '0' + i : '' + i;
-            let opt = document.createElement('option');
-            opt.value = 'T' + num;
-            opt.textContent = 'Tema ' + num;
-            selectTema.appendChild(opt);
-        }
-
-        const temaGuardado = localStorage.getItem('apuntes_tema_inicial_fijo') || "";
-        selectTema.value = temaGuardado;
-
-        selectTema.addEventListener('click', (e) => e.stopPropagation());
-        selectTema.addEventListener('mousedown', (e) => e.stopPropagation());
-        selectTema.addEventListener('change', (e) => {
-            e.stopPropagation();
-            localStorage.setItem('apuntes_tema_inicial_fijo', selectTema.value);
-            // Aplicar el cambio inmediatamente sin esperar a pulsar F5
-            colapsarInicial(); 
-        });
-    }
-
-    // =====================================================================
-    // 03. HISTORIAL MANUAL Y CONTROL DE DESHACER (CTRL + Z)
-    // =====================================================================
-    const pilaDeshacer = [];
-    const LIMITE_HISTORIAL = 15;
-
-    function guardarEstadoHistorial() {
-        if (!mainContent) return;
-        if (pilaDeshacer.length >= LIMITE_HISTORIAL) {
-            pilaDeshacer.shift();
-        }
-        pilaDeshacer.push(mainContent.innerHTML);
-    }
-
-    if (mainContent) {
-        let temporizadorInput = null;
-        mainContent.addEventListener('beforeinput', (e) => {
-            if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') return;
-            if (!temporizadorInput) {
-                guardarEstadoHistorial();
-                temporizadorInput = setTimeout(() => {
-                    temporizadorInput = null;
-                }, 800);
-            }
-        });
-    }
-
-    const btnDeshacer = document.getElementById('btn-deshacer');
-    btnDeshacer.addEventListener('mousedown', (e) => e.preventDefault());
-    btnDeshacer.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-
-        if (pilaDeshacer.length > 0) {
-            const estadoPrevio = pilaDeshacer.pop();
-            mainContent.innerHTML = estadoPrevio;
-        } else {
-            if (mainContent) mainContent.focus();
-            document.execCommand('undo', false, null);
-        }
-    });
-
-    // =====================================================================
-    // 04. HERRAMIENTAS DE EDICIÓN: RESALTADOS, NEGRITAS Y LIMPIEZA
-    // =====================================================================
-    function aplicarClaseASeleccion(nombreClase) {
-        const seleccion = window.getSelection();
-        if (!seleccion || seleccion.rangeCount === 0 || seleccion.isCollapsed) return;
-
-        guardarEstadoHistorial();
-
-        const rango = seleccion.getRangeAt(0);
-        const elementoPadre = seleccion.anchorNode.parentElement;
-
-        if (elementoPadre && elementoPadre.classList.contains(nombreClase)) {
-            const texto = document.createTextNode(elementoPadre.textContent);
-            elementoPadre.parentNode.replaceChild(texto, elementoPadre);
-            return;
-        }
-
-        try {
-            const span = document.createElement('span');
-            span.className = nombreClase;
-            span.appendChild(rango.extractContents());
-            rango.insertNode(span);
-            seleccion.removeAllRanges();
-        } catch (err) {
-            if (mainContent) mainContent.focus();
-            document.execCommand('backColor', false, '#fef08a');
-            document.querySelectorAll('span[style*="background-color"]').forEach(s => {
-                s.removeAttribute('style');
-                s.classList.add(nombreClase);
+        // Escuchador para colapsar a H3 el tema aislado
+        const btnColapsarTemaH3 = document.getElementById('btn-colapsar-tema-h3');
+        if (btnColapsarTemaH3) {
+            btnColapsarTemaH3.addEventListener('mousedown', (e) => e.preventDefault());
+            btnColapsarTemaH3.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                colapsarTemaAisladoAH3();
             });
         }
-    }
 
-    function aplicarNegritaNativa() {
-        const seleccion = window.getSelection();
-        if (!seleccion || seleccion.rangeCount === 0 || seleccion.isCollapsed) return;
-
-        guardarEstadoHistorial();
-
-        const rango = seleccion.getRangeAt(0);
-        const elementoPadre = seleccion.anchorNode.parentElement;
-
-        if (elementoPadre && elementoPadre.tagName === 'B') {
-            const texto = document.createTextNode(elementoPadre.textContent);
-            elementoPadre.parentNode.replaceChild(texto, elementoPadre);
-            return;
+        // Escuchadores para subir/bajar jerarquía del título activo 
+        // subir
+        const btnSubirNivel = document.getElementById('btn-subir-nivel');
+        if (btnSubirNivel) {
+            btnSubirNivel.addEventListener('mousedown', (e) => e.preventDefault());
+            btnSubirNivel.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                cambiarNivelJerarquico(-1); // -1: de H4 a H3 (subir importancia)
+            });
+        }
+        // bajar
+        const btnBajarNivel = document.getElementById('btn-bajar-nivel');
+        if (btnBajarNivel) {
+            btnBajarNivel.addEventListener('mousedown', (e) => e.preventDefault());
+            btnBajarNivel.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                cambiarNivelJerarquico(1); // +1: de H3 a H4 (bajar importancia)
+            });
         }
 
-        try {
-            const b = document.createElement('b');
-            b.appendChild(rango.extractContents());
-            rango.insertNode(b);
-            seleccion.removeAllRanges();
-        } catch (err) {
-            console.error(err);
-        }
-    }
+        // =====================================================================
+        // 02. GESTIÓN DEL SELECTOR DE TEMAS INICIALES (LOCALSTORAGE)
+        // =====================================================================
+        const selectTema = document.getElementById('select-tema-inicial');
+        if (selectTema) {
+            // Limpiar por si se ejecuta más de una vez al guardar en disco
+            selectTema.innerHTML = '<option value="">-📂Temas-</option>';
 
-    function limpiarFormatoSeleccion() {
-        const seleccion = window.getSelection();
-        if (!seleccion || seleccion.rangeCount === 0 || seleccion.isCollapsed) return;
-
-        guardarEstadoHistorial();
-
-        const rango = seleccion.getRangeAt(0);
-        const contenedor = document.createElement('div');
-        contenedor.appendChild(rango.extractContents());
-
-        contenedor.querySelectorAll('.cl1, .cl2, b').forEach(el => {
-            const textoPlano = document.createTextNode(el.textContent);
-            el.parentNode.replaceChild(textoPlano, el);
-        });
-
-        rango.insertNode(contenedor);
-        
-        while (contenedor.firstChild) {
-            contenedor.parentNode.insertBefore(contenedor.firstChild, contenedor);
-        }
-        contenedor.remove();
-        
-        seleccion.removeAllRanges();
-    }
-
-    document.getElementById('btn-pintar-cl1').addEventListener('mousedown', (e) => e.preventDefault());
-    document.getElementById('btn-pintar-cl1').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); aplicarClaseASeleccion('cl1'); });
-    
-    document.getElementById('btn-pintar-cl2').addEventListener('mousedown', (e) => e.preventDefault());
-    document.getElementById('btn-pintar-cl2').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); aplicarClaseASeleccion('cl2'); });
-
-    document.getElementById('btn-aplicar-negrita').addEventListener('mousedown', (e) => e.preventDefault());
-    document.getElementById('btn-aplicar-negrita').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); aplicarNegritaNativa(); });
-
-    const btnLimpiarFormato = document.getElementById('btn-limpiar-formato');
-    if (btnLimpiarFormato) {
-        btnLimpiarFormato.addEventListener('mousedown', (e) => e.preventDefault());
-        btnLimpiarFormato.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); limpiarFormatoSeleccion(); });
-    }
-
-    // =====================================================================
-    // 05. BUSCADOR RÁPIDO CON AUTO-DESPLIEGUE OPTIMIZADO
-    // =====================================================================
-    const inputBuscar = document.getElementById('input-buscar-mini');
-    const btnPrev = document.getElementById('btn-buscar-prev');
-    const btnNext = document.getElementById('btn-buscar-next');
-
-    function buscarConDespliegue(haciaAtras = false) {
-        const texto = inputBuscar.value.trim();
-        if (!texto) return;
-
-        let encontrado = window.find(texto, false, haciaAtras, true);
-
-        if (!encontrado) {
-            const termino = texto.toLowerCase();
-            const bloques = mainContent.querySelectorAll('h1, h2, h3, h4, h5, h6, p, li, td');
-            let bloqueObjetivo = null;
-
-            for (let i = 0; i < bloques.length; i++) {
-                if (bloques[i].textContent.toLowerCase().includes(termino)) {
-                    bloqueObjetivo = bloques[i];
-                    break;
-                }
+            for (let i = 1; i <= 75; i++) {
+                let num = i < 10 ? '0' + i : '' + i;
+                let opt = document.createElement('option');
+                opt.value = 'T' + num;
+                opt.textContent = 'Tema ' + num;
+                selectTema.appendChild(opt);
             }
 
-            if (bloqueObjetivo) {
-                requestAnimationFrame(() => {
-                    let el = bloqueObjetivo;
-                    while (el && el !== mainContent) {
-                        el.classList.remove('parrafo-oculto');
-                        if (el.matches && el.matches(selectorTitulos)) {
-                            el.classList.remove('titulo-colapsado');
-                        }
-                        el = el.parentElement;
-                    }
+            const temaGuardado = localStorage.getItem('apuntes_tema_inicial_fijo') || "";
+            selectTema.value = temaGuardado;
 
-                    let cursor = bloqueObjetivo.previousElementSibling;
-                    while (cursor) {
-                        if (cursor.matches && cursor.matches(selectorTitulos)) {
-                            cursor.classList.remove('titulo-colapsado');
-                            break;
-                        }
-                        cursor = cursor.previousElementSibling;
-                    }
+            selectTema.addEventListener('click', (e) => e.stopPropagation());
+            selectTema.addEventListener('mousedown', (e) => e.stopPropagation());
+            selectTema.addEventListener('change', (e) => {
+                e.stopPropagation();
+                localStorage.setItem('apuntes_tema_inicial_fijo', selectTema.value);
+                // Aplicar el cambio inmediatamente sin esperar a pulsar F5
+                colapsarInicial();
+            });
+        }
 
-                    bloqueObjetivo.classList.remove('parrafo-oculto');
-                    bloqueObjetivo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        // =====================================================================
+        // 03. HISTORIAL MANUAL Y CONTROL DE DESHACER (CTRL + Z)
+        // =====================================================================
+        const pilaDeshacer = [];
+        const LIMITE_HISTORIAL = 15;
 
-                    setTimeout(() => {
-                        window.getSelection().removeAllRanges();
-                        window.find(texto, false, haciaAtras, true);
-                    }, 50);
-                });
+        function guardarEstadoHistorial() {
+            if (!mainContent) return;
+            if (pilaDeshacer.length >= LIMITE_HISTORIAL) {
+                pilaDeshacer.shift();
+            }
+            pilaDeshacer.push(mainContent.innerHTML);
+        }
+
+        if (mainContent) {
+            let temporizadorInput = null;
+            mainContent.addEventListener('beforeinput', (e) => {
+                if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') return;
+                if (!temporizadorInput) {
+                    guardarEstadoHistorial();
+                    temporizadorInput = setTimeout(() => {
+                        temporizadorInput = null;
+                    }, 800);
+                }
+            });
+        }
+
+        const btnDeshacer = document.getElementById('btn-deshacer');
+        btnDeshacer.addEventListener('mousedown', (e) => e.preventDefault());
+        btnDeshacer.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+
+            if (pilaDeshacer.length > 0) {
+                const estadoPrevio = pilaDeshacer.pop();
+                mainContent.innerHTML = estadoPrevio;
+            } else {
+                if (mainContent) mainContent.focus();
+                document.execCommand('undo', false, null);
+            }
+        });
+
+        // =====================================================================
+        // 04. HERRAMIENTAS DE EDICIÓN: RESALTADOS, NEGRITAS Y LIMPIEZA
+        // =====================================================================
+        function aplicarClaseASeleccion(nombreClase) {
+            const seleccion = window.getSelection();
+            if (!seleccion || seleccion.rangeCount === 0 || seleccion.isCollapsed) return;
+
+            guardarEstadoHistorial();
+
+            const rango = seleccion.getRangeAt(0);
+            const elementoPadre = seleccion.anchorNode.parentElement;
+
+            if (elementoPadre && elementoPadre.classList.contains(nombreClase)) {
+                const texto = document.createTextNode(elementoPadre.textContent);
+                elementoPadre.parentNode.replaceChild(texto, elementoPadre);
                 return;
             }
+
+            try {
+                const span = document.createElement('span');
+                span.className = nombreClase;
+                span.appendChild(rango.extractContents());
+                rango.insertNode(span);
+                seleccion.removeAllRanges();
+            } catch (err) {
+                if (mainContent) mainContent.focus();
+                document.execCommand('backColor', false, '#fef08a');
+                document.querySelectorAll('span[style*="background-color"]').forEach(s => {
+                    s.removeAttribute('style');
+                    s.classList.add(nombreClase);
+                });
+            }
         }
-    }
 
-    inputBuscar.addEventListener('click', (e) => e.stopPropagation());
-    inputBuscar.addEventListener('mousedown', (e) => e.stopPropagation());
-    inputBuscar.addEventListener('keydown', (e) => {
-        e.stopPropagation();
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            buscarConDespliegue(e.shiftKey);
+        function aplicarNegritaNativa() {
+            const seleccion = window.getSelection();
+            if (!seleccion || seleccion.rangeCount === 0 || seleccion.isCollapsed) return;
+
+            guardarEstadoHistorial();
+
+            const rango = seleccion.getRangeAt(0);
+            const elementoPadre = seleccion.anchorNode.parentElement;
+
+            if (elementoPadre && elementoPadre.tagName === 'B') {
+                const texto = document.createTextNode(elementoPadre.textContent);
+                elementoPadre.parentNode.replaceChild(texto, elementoPadre);
+                return;
+            }
+
+            try {
+                const b = document.createElement('b');
+                b.appendChild(rango.extractContents());
+                rango.insertNode(b);
+                seleccion.removeAllRanges();
+            } catch (err) {
+                console.error(err);
+            }
         }
-    });
 
-    btnNext.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); buscarConDespliegue(false); });
-    btnPrev.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); buscarConDespliegue(true); });
+        function limpiarFormatoSeleccion() {
+            const seleccion = window.getSelection();
+            if (!seleccion || seleccion.rangeCount === 0 || seleccion.isCollapsed) return;
 
-    // =====================================================================
-    // 06. AISLAMIENTO DE TEMA ESPECÍFICO (MODO BLOQUEO)
-    // =====================================================================
-    function aislarTemaEspecifico(tituloH2) {
-        if (!tituloH2 || tituloH2.tagName.toLowerCase() !== 'h2') return;
+            guardarEstadoHistorial();
 
-        document.body.classList.remove('modo-memorizar', 'modo-negrita');
-        document.querySelectorAll('h2.tema-activo').forEach(h => h.classList.remove('tema-activo'));
-        tituloH2.classList.add('tema-activo');
+            const rango = seleccion.getRangeAt(0);
+            const contenedor = document.createElement('div');
+            contenedor.appendChild(rango.extractContents());
 
-        requestAnimationFrame(() => {
-            Array.from(mainContent.children).forEach(el => {
-                el.classList.add('parrafo-oculto');
+            contenedor.querySelectorAll('.cl1, .cl2, b').forEach(el => {
+                const textoPlano = document.createTextNode(el.textContent);
+                el.parentNode.replaceChild(textoPlano, el);
             });
 
-            tituloH2.classList.remove('parrafo-oculto', 'titulo-colapsado');
-            let hermano = tituloH2.nextElementSibling;
-            while (hermano) {
-                if (hermano.tagName && /^[Hh][12]$/.test(hermano.tagName)) break;
-                hermano.classList.remove('parrafo-oculto');
-                if (hermano.matches(selectorTitulos)) {
-                    hermano.classList.remove('titulo-colapsado');
+            rango.insertNode(contenedor);
+
+            while (contenedor.firstChild) {
+                contenedor.parentNode.insertBefore(contenedor.firstChild, contenedor);
+            }
+            contenedor.remove();
+
+            seleccion.removeAllRanges();
+        }
+
+        document.getElementById('btn-pintar-cl1').addEventListener('mousedown', (e) => e.preventDefault());
+        document.getElementById('btn-pintar-cl1').addEventListener('click', (e) => {e.preventDefault(); e.stopPropagation(); aplicarClaseASeleccion('cl1');});
+
+        document.getElementById('btn-pintar-cl2').addEventListener('mousedown', (e) => e.preventDefault());
+        document.getElementById('btn-pintar-cl2').addEventListener('click', (e) => {e.preventDefault(); e.stopPropagation(); aplicarClaseASeleccion('cl2');});
+
+        document.getElementById('btn-aplicar-negrita').addEventListener('mousedown', (e) => e.preventDefault());
+        document.getElementById('btn-aplicar-negrita').addEventListener('click', (e) => {e.preventDefault(); e.stopPropagation(); aplicarNegritaNativa();});
+
+        const btnLimpiarFormato = document.getElementById('btn-limpiar-formato');
+        if (btnLimpiarFormato) {
+            btnLimpiarFormato.addEventListener('mousedown', (e) => e.preventDefault());
+            btnLimpiarFormato.addEventListener('click', (e) => {e.preventDefault(); e.stopPropagation(); limpiarFormatoSeleccion();});
+        }
+
+        // =====================================================================
+        // 05. BUSCADOR RÁPIDO CON AUTO-DESPLIEGUE OPTIMIZADO
+        // =====================================================================
+        const inputBuscar = document.getElementById('input-buscar-mini');
+        const btnPrev = document.getElementById('btn-buscar-prev');
+        const btnNext = document.getElementById('btn-buscar-next');
+
+        function buscarConDespliegue(haciaAtras = false) {
+            const texto = inputBuscar.value.trim();
+            if (!texto) return;
+
+            let encontrado = window.find(texto, false, haciaAtras, true);
+
+            if (!encontrado) {
+                const termino = texto.toLowerCase();
+                const bloques = mainContent.querySelectorAll('h1, h2, h3, h4, h5, h6, p, li, td');
+                let bloqueObjetivo = null;
+
+                for (let i = 0; i < bloques.length; i++) {
+                    if (bloques[i].textContent.toLowerCase().includes(termino)) {
+                        bloqueObjetivo = bloques[i];
+                        break;
+                    }
                 }
+
+                if (bloqueObjetivo) {
+                    requestAnimationFrame(() => {
+                        let el = bloqueObjetivo;
+                        while (el && el !== mainContent) {
+                            el.classList.remove('parrafo-oculto');
+                            if (el.matches && el.matches(selectorTitulos)) {
+                                el.classList.remove('titulo-colapsado');
+                            }
+                            el = el.parentElement;
+                        }
+
+                        let cursor = bloqueObjetivo.previousElementSibling;
+                        while (cursor) {
+                            if (cursor.matches && cursor.matches(selectorTitulos)) {
+                                cursor.classList.remove('titulo-colapsado');
+                                break;
+                            }
+                            cursor = cursor.previousElementSibling;
+                        }
+
+                        bloqueObjetivo.classList.remove('parrafo-oculto');
+                        bloqueObjetivo.scrollIntoView({behavior: 'smooth', block: 'center'});
+
+                        setTimeout(() => {
+                            window.getSelection().removeAllRanges();
+                            window.find(texto, false, haciaAtras, true);
+                        }, 50);
+                    });
+                    return;
+                }
+            }
+        }
+
+        inputBuscar.addEventListener('click', (e) => e.stopPropagation());
+        inputBuscar.addEventListener('mousedown', (e) => e.stopPropagation());
+        inputBuscar.addEventListener('keydown', (e) => {
+            e.stopPropagation();
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                buscarConDespliegue(e.shiftKey);
+            }
+        });
+
+        btnNext.addEventListener('click', (e) => {e.preventDefault(); e.stopPropagation(); buscarConDespliegue(false);});
+        btnPrev.addEventListener('click', (e) => {e.preventDefault(); e.stopPropagation(); buscarConDespliegue(true);});
+
+        // =====================================================================
+        // 06. AISLAMIENTO DE TEMA ESPECÍFICO (MODO BLOQUEO)
+        // =====================================================================
+        function aislarTemaEspecifico(tituloH2) {
+            if (!tituloH2 || tituloH2.tagName.toLowerCase() !== 'h2') return;
+
+            document.body.classList.remove('modo-memorizar', 'modo-negrita');
+            document.querySelectorAll('h2.tema-activo').forEach(h => h.classList.remove('tema-activo'));
+            tituloH2.classList.add('tema-activo');
+
+            requestAnimationFrame(() => {
+                Array.from(mainContent.children).forEach(el => {
+                    el.classList.add('parrafo-oculto');
+                });
+
+                tituloH2.classList.remove('parrafo-oculto', 'titulo-colapsado');
+                let hermano = tituloH2.nextElementSibling;
+                while (hermano) {
+                    if (hermano.tagName && /^[Hh][12]$/.test(hermano.tagName)) break;
+                    hermano.classList.remove('parrafo-oculto');
+                    if (hermano.matches(selectorTitulos)) {
+                        hermano.classList.remove('titulo-colapsado');
+                    }
+                    hermano = hermano.nextElementSibling;
+                }
+            });
+        }
+
+        document.getElementById('btn-bloquear-tema').addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const todosLosH2 = Array.from(document.querySelectorAll('h2'));
+            if (todosLosH2.length === 0) return;
+
+            let temaMasCercano = null;
+            let menorDistanciaAlCentro = Infinity;
+            const centroPantalla = window.innerHeight / 2;
+
+            todosLosH2.forEach(h2 => {
+                const rect = h2.getBoundingClientRect();
+                if (h2.classList.contains('tema-activo')) {
+                    temaMasCercano = h2;
+                    menorDistanciaAlCentro = 0;
+                    return;
+                }
+                const centroH2 = rect.top + (rect.height / 2);
+                const distancia = Math.abs(centroPantalla - centroH2);
+                if (distancia < menorDistanciaAlCentro) {
+                    menorDistanciaAlCentro = distancia;
+                    temaMasCercano = h2;
+                }
+            });
+
+            if (temaMasCercano) {
+                aislarTemaEspecifico(temaMasCercano);
+                temaMasCercano.scrollIntoView({behavior: 'smooth', block: 'start'});
+            }
+        });
+
+        // =====================================================================
+        // 07. SISTEMA DE GUARDADO INTELIGENTE DIRECTO A DISCO
+        // =====================================================================
+        async function ejecutarGuardadoInteligente() {
+            if (!botonera) return;
+
+            if (botonera.parentNode) {
+                botonera.parentNode.removeChild(botonera);
+            }
+
+            document.body.classList.remove('modo-memorizar', 'modo-negrita');
+            document.querySelectorAll('.parrafo-oculto').forEach(el => el.classList.remove('parrafo-oculto'));
+            document.querySelectorAll(selectorTitulos).forEach(t => t.classList.remove('titulo-colapsado', 'tema-activo'));
+
+            let codigoHTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+            codigoHTML = codigoHTML.replace(/\s+class=""/g, '');
+
+            const nombreSugerido = window.location.pathname.split('/').pop() || 'apuntes.html';
+
+            try {
+                if (!handleArchivoActual) {
+                    if (window.showSaveFilePicker) {
+                        handleArchivoActual = await window.showSaveFilePicker({
+                            suggestedName: nombreSugerido,
+                            types: [{description: 'Archivo HTML', accept: {'text/html': ['.html']}}]
+                        });
+                    }
+                }
+
+                if (handleArchivoActual) {
+                    const writable = await handleArchivoActual.createWritable();
+                    await writable.write(codigoHTML);
+                    await writable.close();
+                } else {
+                    const blob = new Blob([codigoHTML], {type: 'text/html'});
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = nombreSugerido;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                }
+            } catch (err) {
+                console.error("Guardado cancelado o error en disco: ", err);
+            }
+
+            botonera.classList.remove('menu-abierto');
+            const botonPestaña = document.getElementById('btn-toggle-pestaña');
+            if (botonPestaña) botonPestaña.textContent = '⚙️';
+
+            if (!document.getElementById('botonera-control-ley')) {
+                document.body.appendChild(botonera);
+            }
+        }
+
+        document.getElementById('btn-guardar-disco').addEventListener('click', ejecutarGuardadoInteligente);
+        window.addEventListener('keydown', async (e) => {
+            if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.code === 'KeyS')) {
+                e.preventDefault();
+                await ejecutarGuardadoInteligente();
+            }
+        }, false);
+
+        // =====================================================================
+        // 08. COLAPSO Y EXPANSIÓN DIRECTA POR RAMA COMPLETA (INCLUYE DESCENDIENTES)
+        // =====================================================================
+        document.body.addEventListener('click', function (e) {
+            if (e.target.closest('#modal-generico-esquema') ||
+                e.target.closest('.contenedor-historia-visual') ||
+                e.target.closest('.tarjeta-paso') ||
+                e.target.classList.contains('btn-cerrar-tarjeta')) {
+                return;
+            }
+
+            const titulo = e.target.closest(selectorTitulos);
+            if (!titulo || titulo.closest('.contenedor-historia-visual')) return;
+
+            // Si el título está en modo edición activa (contenteditable), no colapsar nunca
+            if (titulo.getAttribute('contenteditable') === 'true') return;
+
+            const tagActual = titulo.tagName.toLowerCase();
+
+            // Modo aislamiento con Alt + clic en H2 (se mantiene en todo el bloque)
+            if (tagActual === 'h2' && e.altKey) {
+                e.preventDefault();
+                aislarTemaEspecifico(titulo);
+                return;
+            }
+
+            // =================================================================
+            // CONTROL OPCIÓN 1: Solo colapsar si se pulsa la zona izquierda (flecha)
+            // =================================================================
+            const rect = titulo.getBoundingClientRect();
+            const clickX = e.clientX - rect.left; // Distancia desde el borde izquierdo del título
+
+            // Margen de activación: los primeros 32px (donde reside el triángulo ▼)
+            // Si el clic es más allá de los 32px, es texto: se permite selección y doble clic
+            if (clickX > 32) {
+                return;
+            }
+
+            e.preventDefault();
+            e.stopPropagation();
+            const nivelActual = parseInt(tagActual.substring(1));
+
+            let elementosRama = [];
+            let hermano = titulo.nextElementSibling;
+
+            // Recoge todos los elementos hasta el siguiente título del mismo nivel o superior
+            while (hermano) {
+                if (hermano.matches(selectorTitulos) && !hermano.closest('.contenedor-historia-visual')) {
+                    const nvSig = parseInt(hermano.tagName.substring(1));
+                    if (nvSig <= nivelActual) break;
+                }
+                elementosRama.push(hermano);
                 hermano = hermano.nextElementSibling;
             }
-        });
-    }
 
-    document.getElementById('btn-bloquear-tema').addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const todosLosH2 = Array.from(document.querySelectorAll('h2'));
-        if (todosLosH2.length === 0) return;
+            if (elementosRama.length === 0) return;
 
-        let temaMasCercano = null;
-        let menorDistanciaAlCentro = Infinity;
-        const centroPantalla = window.innerHeight / 2;
+            const estabaColapsado = titulo.classList.contains('titulo-colapsado');
 
-        todosLosH2.forEach(h2 => {
-            const rect = h2.getBoundingClientRect();
-            if (h2.classList.contains('tema-activo')) {
-                temaMasCercano = h2;
-                menorDistanciaAlCentro = 0;
-                return;
-            }
-            const centroH2 = rect.top + (rect.height / 2);
-            const distancia = Math.abs(centroPantalla - centroH2);
-            if (distancia < menorDistanciaAlCentro) {
-                menorDistanciaAlCentro = distancia;
-                temaMasCercano = h2;
-            }
-        });
+            requestAnimationFrame(() => {
+                if (estabaColapsado) {
+                    // ABRIR: Mostrar el título y absolutamente toda la rama
+                    titulo.classList.remove('titulo-colapsado');
 
-        if (temaMasCercano) {
-            aislarTemaEspecifico(temaMasCercano);
-            temaMasCercano.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-    });
+                    elementosRama.forEach(el => {
+                        el.classList.remove('parrafo-oculto');
+                        if (el.matches(selectorTitulos)) {
+                            el.classList.remove('titulo-colapsado');
+                        }
 
-    // =====================================================================
-    // 07. SISTEMA DE GUARDADO INTELIGENTE DIRECTO A DISCO
-    // =====================================================================
-    async function ejecutarGuardadoInteligente() {
-        if (!botonera) return;
-
-        if (botonera.parentNode) {
-            botonera.parentNode.removeChild(botonera);
-        }
-
-        document.body.classList.remove('modo-memorizar', 'modo-negrita');
-        document.querySelectorAll('.parrafo-oculto').forEach(el => el.classList.remove('parrafo-oculto'));
-        document.querySelectorAll(selectorTitulos).forEach(t => t.classList.remove('titulo-colapsado', 'tema-activo'));
-
-        let codigoHTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-        codigoHTML = codigoHTML.replace(/\s+class=""/g, '');
-
-        const nombreSugerido = window.location.pathname.split('/').pop() || 'apuntes.html';
-
-        try {
-            if (!handleArchivoActual) {
-                if (window.showSaveFilePicker) {
-                    handleArchivoActual = await window.showSaveFilePicker({
-                        suggestedName: nombreSugerido,
-                        types: [{ description: 'Archivo HTML', accept: { 'text/html': ['.html'] } }]
+                        el.querySelectorAll('.parrafo-oculto, .titulo-colapsado').forEach(hijo => {
+                            hijo.classList.remove('parrafo-oculto', 'titulo-colapsado');
+                        });
                     });
-                }
-            }
-
-            if (handleArchivoActual) {
-                const writable = await handleArchivoActual.createWritable();
-                await writable.write(codigoHTML);
-                await writable.close();
-            } else {
-                const blob = new Blob([codigoHTML], { type: 'text/html' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = nombreSugerido;
-                a.click();
-                URL.revokeObjectURL(url);
-            }
-        } catch (err) {
-            console.error("Guardado cancelado o error en disco: ", err);
-        }
-
-        botonera.classList.remove('menu-abierto');
-        const botonPestaña = document.getElementById('btn-toggle-pestaña');
-        if (botonPestaña) botonPestaña.textContent = '⚙️';
-        
-        if (!document.getElementById('botonera-control-ley')) {
-            document.body.appendChild(botonera);
-        }
-    }
-
-    document.getElementById('btn-guardar-disco').addEventListener('click', ejecutarGuardadoInteligente);
-    window.addEventListener('keydown', async (e) => {
-        if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.code === 'KeyS')) {
-            e.preventDefault();
-            await ejecutarGuardadoInteligente();
-        }
-    }, false);
-
-// =====================================================================
-    // 08. COLAPSO Y EXPANSIÓN DIRECTA POR RAMA COMPLETA (INCLUYE DESCENDIENTES)
-    // =====================================================================
-    document.body.addEventListener('click', function(e) {
-        if (e.target.closest('#modal-generico-esquema') || 
-            e.target.closest('.contenedor-historia-visual') || 
-            e.target.closest('.tarjeta-paso') || 
-            e.target.classList.contains('btn-cerrar-tarjeta')) {
-            return;
-        }
-
-        const titulo = e.target.closest(selectorTitulos);
-        if (!titulo || titulo.closest('.contenedor-historia-visual')) return;
-
-        // Si el título está en modo edición activa (contenteditable), no colapsar nunca
-        if (titulo.getAttribute('contenteditable') === 'true') return;
-
-        const tagActual = titulo.tagName.toLowerCase();
-
-        // Modo aislamiento con Alt + clic en H2 (se mantiene en todo el bloque)
-        if (tagActual === 'h2' && e.altKey) {
-            e.preventDefault();
-            aislarTemaEspecifico(titulo);
-            return;
-        }
-
-        // =================================================================
-        // CONTROL OPCIÓN 1: Solo colapsar si se pulsa la zona izquierda (flecha)
-        // =================================================================
-        const rect = titulo.getBoundingClientRect();
-        const clickX = e.clientX - rect.left; // Distancia desde el borde izquierdo del título
-
-        // Margen de activación: los primeros 32px (donde reside el triángulo ▼)
-        // Si el clic es más allá de los 32px, es texto: se permite selección y doble clic
-        if (clickX > 32) {
-            return;
-        }
-
-        e.preventDefault();
-        e.stopPropagation();
-        const nivelActual = parseInt(tagActual.substring(1));
-        
-        let elementosRama = [];
-        let hermano = titulo.nextElementSibling;
-        
-        // Recoge todos los elementos hasta el siguiente título del mismo nivel o superior
-        while (hermano) {
-            if (hermano.matches(selectorTitulos) && !hermano.closest('.contenedor-historia-visual')) {
-                const nvSig = parseInt(hermano.tagName.substring(1));
-                if (nvSig <= nivelActual) break;
-            }
-            elementosRama.push(hermano);
-            hermano = hermano.nextElementSibling;
-        }
-
-        if (elementosRama.length === 0) return;
-
-        const estabaColapsado = titulo.classList.contains('titulo-colapsado');
-
-        requestAnimationFrame(() => {
-            if (estabaColapsado) {
-                // ABRIR: Mostrar el título y absolutamente toda la rama
-                titulo.classList.remove('titulo-colapsado');
-                
-                elementosRama.forEach(el => {
-                    el.classList.remove('parrafo-oculto');
-                    if (el.matches(selectorTitulos)) {
-                        el.classList.remove('titulo-colapsado');
-                    }
-
-                    el.querySelectorAll('.parrafo-oculto, .titulo-colapsado').forEach(hijo => {
-                        hijo.classList.remove('parrafo-oculto', 'titulo-colapsado');
-                    });
-                });
-            } else {
-                // CERRAR: Ocultar el título y todos los elementos de la rama
-                titulo.classList.add('titulo-colapsado');
-                
-                elementosRama.forEach(el => {
-                    el.classList.add('parrafo-oculto');
-                    if (el.matches(selectorTitulos)) {
-                        el.classList.add('titulo-colapsado');
-                    }
-                });
-            }
-        });
-    });
-
-    document.getElementById('btn-colapsar-capitulos').addEventListener('click', function() {
-        document.body.classList.remove('modo-memorizar', 'modo-negrita');
-        document.getElementById('btn-solo-clave').style.backgroundColor = '#0284c7';
-
-        requestAnimationFrame(() => {
-            Array.from(mainContent.children).forEach(el => {
-                if (el.matches('h1, h2, h3')) {
-                    el.classList.remove('parrafo-oculto', 'titulo-colapsado');
-                } else if (el.matches('h4, h5, h6')) {
-                    el.classList.add('parrafo-oculto', 'titulo-colapsado');
                 } else {
-                    el.classList.add('parrafo-oculto');
+                    // CERRAR: Ocultar el título y todos los elementos de la rama
+                    titulo.classList.add('titulo-colapsado');
+
+                    elementosRama.forEach(el => {
+                        el.classList.add('parrafo-oculto');
+                        if (el.matches(selectorTitulos)) {
+                            el.classList.add('titulo-colapsado');
+                        }
+                    });
                 }
             });
         });
-    });
 
-    document.getElementById('btn-expandir-todo').addEventListener('click', function() {
-        document.body.classList.remove('modo-memorizar', 'modo-negrita');
-        document.getElementById('btn-solo-clave').style.backgroundColor = '#0284c7';
+        document.getElementById('btn-colapsar-capitulos').addEventListener('click', function () {
+            document.body.classList.remove('modo-memorizar', 'modo-negrita');
+            document.getElementById('btn-solo-clave').style.backgroundColor = '#0284c7';
 
-        requestAnimationFrame(() => {
-            Array.from(mainContent.children).forEach(el => {
-                el.classList.remove('parrafo-oculto', 'titulo-colapsado');
+            requestAnimationFrame(() => {
+                Array.from(mainContent.children).forEach(el => {
+                    if (el.matches('h1, h2, h3')) {
+                        el.classList.remove('parrafo-oculto', 'titulo-colapsado');
+                    } else if (el.matches('h4, h5, h6')) {
+                        el.classList.add('parrafo-oculto', 'titulo-colapsado');
+                    } else {
+                        el.classList.add('parrafo-oculto');
+                    }
+                });
             });
         });
-    });
 
-    document.getElementById('btn-solo-clave').addEventListener('click', function() {
-        const activo = document.body.classList.toggle('modo-memorizar');
-        this.style.backgroundColor = activo ? '#dc2626' : '#0284c7';
+        document.getElementById('btn-expandir-todo').addEventListener('click', function () {
+            document.body.classList.remove('modo-memorizar', 'modo-negrita');
+            document.getElementById('btn-solo-clave').style.backgroundColor = '#0284c7';
 
-        if (activo) {
             requestAnimationFrame(() => {
                 Array.from(mainContent.children).forEach(el => {
                     el.classList.remove('parrafo-oculto', 'titulo-colapsado');
                 });
             });
-        }
-    });
-
-    // =====================================================================
-    // 09. ORDENACIÓN DINÁMICA DE TABLAS
-    // =====================================================================
-    document.querySelectorAll('.tabla-ayudas').forEach((tabla) => {
-        const cabeceras = tabla.querySelectorAll('thead th');
-        const tbody = tabla.querySelector('tbody');
-        if (!tbody || cabeceras.length === 0) return;
-        const ordenAscendente = Array.from(cabeceras).map(() => false);
-
-        cabeceras.forEach((th, indiceColumna) => {
-            th.style.cursor = 'pointer';
-            th.addEventListener('click', () => {
-                if (document.body.classList.contains('modo-memorizar')) return;
-                const filas = Array.from(tbody.querySelectorAll('tr'));
-                const ascendente = ordenAscendente[indiceColumna];
-                ordenAscendente[indiceColumna] = !ascendente;
-
-                filas.sort((filaA, filaB) => {
-                    const celdaA = filaA.children[indiceColumna]?.textContent.trim() || '';
-                    const celdaB = filaB.children[indiceColumna]?.textContent.trim() || '';
-
-                    const numA = parseFloat(celdaA.replace(/[~>%]/g, '').replace('€', '').replace(/\./g, '').replace(',', '.'));
-                    const numB = parseFloat(celdaB.replace(/[~>%]/g, '').replace('€', '').replace(/\./g, '').replace(',', '.'));
-
-                    if (!isNaN(numA) && !isNaN(numB)) {
-                        return ascendente ? numA - numB : numB - numA;
-                    }
-                    return ascendente ? celdaA.localeCompare(celdaB) : celdaB.localeCompare(celdaA);
-                });
-                filas.forEach(fila => tbody.appendChild(fila));
-            });
         });
-    });
 
-    // =====================================================================
-    // 10. ATAJOS DE TECLADO GENERALES
-    // =====================================================================
-    window.addEventListener('keydown', (e) => {
-        if (e.altKey && (e.key === '1' || e.code === 'Digit1')) {
-            e.preventDefault();
-            e.stopPropagation();
-            aplicarClaseASeleccion('cl1');
-        }
-        if (e.altKey && (e.key === '2' || e.code === 'Digit2')) {
-            e.preventDefault();
-            e.stopPropagation();
-            aplicarClaseASeleccion('cl2');
-        }
-        if (e.altKey && (e.key === '3' || e.code === 'Digit3')) {
-            e.preventDefault();
-            e.stopPropagation();
-            aplicarNegritaNativa();
-        }
-        if (e.altKey && (e.key === '4' || e.code === 'Digit4')) {
-            e.preventDefault();
-            e.stopPropagation();
-            limpiarFormatoSeleccion();
-        }
-        if (e.altKey && (e.key === 'c' || e.key === 'C' || e.code === 'KeyC')) {
-            e.preventDefault();
-            e.stopPropagation();
-            if (cortinilla) cortinilla.classList.toggle('activa');
-        }
-        if (e.altKey && (e.key === 't' || e.key === 'T' || e.code === 'KeyT')) {
-            e.preventDefault();
-            e.stopPropagation();
-            colapsarTemaAisladoAH3();
-        }
-		if (e.altKey && (e.key === 'ArrowUp' || e.code === 'ArrowUp')) {
-            e.preventDefault();
-            e.stopPropagation();
-            cambiarNivelJerarquico(-1);
-        }
-        if (e.altKey && (e.key === 'ArrowDown' || e.code === 'ArrowDown')) {
-            e.preventDefault();
-            e.stopPropagation();
-            cambiarNivelJerarquico(1);
-        }
-    }, true);
+        document.getElementById('btn-solo-clave').addEventListener('click', function () {
+            const activo = document.body.classList.toggle('modo-memorizar');
+            this.style.backgroundColor = activo ? '#dc2626' : '#0284c7';
 
-    // =====================================================================
-    // 11. CONTROL DE ENLACES INTERNOS Y CIERRE DE VENTANA FLOTANTE
-    // =====================================================================
-    const ventanaFlotante = document.getElementById('ventana-flotante-rapida');
-    if (ventanaFlotante) {
-        const btnCerrarFlotante = ventanaFlotante.querySelector('.btn-cerrar-flotante');
-
-        function cerrarVentanaFlotante() {
-            requestAnimationFrame(() => {
-                ventanaFlotante.classList.remove('activa');
-                setTimeout(() => {
-                    const contenedorFlotante = document.getElementById('contenido-flotante-rapido');
-                    if (contenedorFlotante) contenedorFlotante.innerHTML = '';
-                }, 50);
-            });
-        }
-
-        if (btnCerrarFlotante) {
-            btnCerrarFlotante.addEventListener('click', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                cerrarVentanaFlotante();
-            });
-        }
-    }
-
-    document.body.addEventListener('click', (e) => {
-        const enlace = e.target.closest('a');
-        if (!enlace) return;
-
-        const href = enlace.getAttribute('href');
-        if (href && href.startsWith('#') && href.length > 1) {
-            const idDestino = href.substring(1);
-            const elementoDestino = document.getElementById(idDestino);
-
-            if (elementoDestino) {
-                e.preventDefault();
-                e.stopPropagation();
-
-                let h1Actual = "", h2Actual = "", h3Actual = "";
-                let cursor = elementoDestino.previousElementSibling || elementoDestino.parentElement;
-
-                let saltos = 0;
-                while (cursor && cursor !== mainContent && saltos < 50) {
-                    if (cursor.matches) {
-                        if (cursor.matches('h1') && !h1Actual) h1Actual = cursor.textContent;
-                        if (cursor.matches('h2') && !h2Actual) h2Actual = cursor.textContent;
-                        if (cursor.matches('h3') && !h3Actual) h3Actual = cursor.textContent;
-                    }
-                    cursor = cursor.previousElementSibling || cursor.parentElement;
-                    saltos++;
-                }
-
-                if (elementoDestino.matches('h3')) h3Actual = elementoDestino.textContent;
-                if (elementoDestino.matches('h2')) h2Actual = elementoDestino.textContent;
-                if (elementoDestino.matches('h1')) h1Actual = elementoDestino.textContent;
-
-                let migasTexto = [];
-                if (h1Actual) migasTexto.push(h1Actual);
-                if (h2Actual) migasTexto.push(h2Actual);
-                if (h3Actual) migasTexto.push(h3Actual);
-
-                const contenedorRuta = document.getElementById('ruta-migas-flotante');
-                if (contenedorRuta) {
-                    contenedorRuta.textContent = migasTexto.length > 0 ? migasTexto.join(' ➔ ') : 'Ubicación general';
-                }
-
-                const contenedorFlotante = document.getElementById('contenido-flotante-rapido');
-                if (contenedorFlotante) {
-                    contenedorFlotante.innerHTML = '';
-
-                    requestAnimationFrame(() => {
-                        const clon = elementoDestino.cloneNode(true);
-                        clon.classList.remove('parrafo-oculto');
-                        
-                        const ocultosInternos = clon.querySelectorAll('.parrafo-oculto, .titulo-colapsado');
-                        for (let i = 0; i < ocultosInternos.length; i++) {
-                            ocultosInternos[i].classList.remove('parrafo-oculto', 'titulo-colapsado');
-                        }
-
-                        contenedorFlotante.appendChild(clon);
-
-                        const ventana = document.getElementById('ventana-flotante-rapida');
-                        if (ventana) {
-                            ventana.style.left = '50%';
-                            ventana.style.top = '50%';
-                            ventana.style.transform = 'translate(-50%, -50%)';
-                            ventana.classList.add('activa');
-                        }
+            if (activo) {
+                requestAnimationFrame(() => {
+                    Array.from(mainContent.children).forEach(el => {
+                        el.classList.remove('parrafo-oculto', 'titulo-colapsado');
                     });
-                }
+                });
             }
-        }
-    });
-
-    // =====================================================================
-    // 12. GESTIÓN DE ARRASTRE (DRAG & DROP) DE LA VENTANA FLOTANTE
-    // =====================================================================
-    const ventanaFlotanteDom = document.getElementById('ventana-flotante-rapida');
-    let estaArrastrando = false;
-    let inicioX, inicioY;
-
-    if (ventanaFlotanteDom) {
-        ventanaFlotanteDom.addEventListener('mousedown', (e) => {
-            if (e.target.classList.contains('btn-cerrar-flotante')) return;
-            estaArrastrando = true;
-            inicioX = e.clientX - ventanaFlotanteDom.offsetLeft;
-            inicioY = e.clientY - ventanaFlotanteDom.offsetTop;
-            ventanaFlotanteDom.style.transform = 'none';
         });
-    }
 
-    document.addEventListener('mousemove', (e) => {
-        if (!estaArrastrando || !ventanaFlotanteDom) return;
-        ventanaFlotanteDom.style.left = (e.clientX - inicioX) + 'px';
-        ventanaFlotanteDom.style.top = (e.clientY - inicioY) + 'px';
-        ventanaFlotanteDom.style.position = 'fixed';
-    });
+        // =====================================================================
+        // 09. ORDENACIÓN DINÁMICA DE TABLAS
+        // =====================================================================
+        document.querySelectorAll('.tabla-ayudas').forEach((tabla) => {
+            const cabeceras = tabla.querySelectorAll('thead th');
+            const tbody = tabla.querySelector('tbody');
+            if (!tbody || cabeceras.length === 0) return;
+            const ordenAscendente = Array.from(cabeceras).map(() => false);
 
-    document.addEventListener('mouseup', () => {
-        estaArrastrando = false;
-    });
+            cabeceras.forEach((th, indiceColumna) => {
+                th.style.cursor = 'pointer';
+                th.addEventListener('click', () => {
+                    if (document.body.classList.contains('modo-memorizar')) return;
+                    const filas = Array.from(tbody.querySelectorAll('tr'));
+                    const ascendente = ordenAscendente[indiceColumna];
+                    ordenAscendente[indiceColumna] = !ascendente;
 
-    // =====================================================================
-    // 13. GESTIÓN DEL DICCIONARIO DESPLEGABLE DE DATA-TAGS
-    // =====================================================================
-    const selectTags = document.getElementById('select-tags-clave');
-    if (selectTags && mainContent) {
-        selectTags.addEventListener('click', (e) => e.stopPropagation());
-        selectTags.addEventListener('mousedown', (e) => e.stopPropagation());
+                    filas.sort((filaA, filaB) => {
+                        const celdaA = filaA.children[indiceColumna]?.textContent.trim() || '';
+                        const celdaB = filaB.children[indiceColumna]?.textContent.trim() || '';
 
-        function refrescarListaTags() {
-            const tagsEncontrados = new Set();
-            const elementosConTag = mainContent.querySelectorAll('h3[data-tag]');
+                        const numA = parseFloat(celdaA.replace(/[~>%]/g, '').replace('€', '').replace(/\./g, '').replace(',', '.'));
+                        const numB = parseFloat(celdaB.replace(/[~>%]/g, '').replace('€', '').replace(/\./g, '').replace(',', '.'));
 
-            elementosConTag.forEach(el => {
-                const tags = el.getAttribute('data-tag').trim().split(/\s+/);
-                tags.forEach(t => {
-                    if (t) tagsEncontrados.add(t);
+                        if (!isNaN(numA) && !isNaN(numB)) {
+                            return ascendente ? numA - numB : numB - numA;
+                        }
+                        return ascendente ? celdaA.localeCompare(celdaB) : celdaB.localeCompare(celdaA);
+                    });
+                    filas.forEach(fila => tbody.appendChild(fila));
                 });
             });
-
-            const tagsOrdenados = Array.from(tagsEncontrados).sort((a, b) => a.localeCompare(b));
-
-            selectTags.innerHTML = '<option value="">🏷️ Tags...</option>';
-            tagsOrdenados.forEach(tag => {
-                const opt = document.createElement('option');
-                opt.value = tag;
-                opt.textContent = tag;
-                selectTags.appendChild(opt);
-            });
-        }
-
-        refrescarListaTags();
-
-        selectTags.addEventListener('change', (e) => {
-            e.stopPropagation();
-            const tagSeleccionado = selectTags.value;
-            if (tagSeleccionado) {
-                enfocarPuntoClave(tagSeleccionado);
-                selectTags.value = "";
-            }
         });
-    }
 
-    // =====================================================================
-    // 14. GESTIÓN DE LA CORTINILLA DESLIZABLE DE ESTUDIO (ROBUSTA)
-    // =====================================================================
-    const cortinilla = document.getElementById('cortinilla-estudio');
-    const barraCortinilla = document.getElementById('barra-arrastre-cortinilla');
-    const btnCortinilla = document.getElementById('btn-toggle-cortina');
-
-    if (cortinilla && barraCortinilla) {
-        let arrastrandoCortina = false;
-        let difX = 0;
-        let difY = 0;
-
-        if (btnCortinilla) {
-            btnCortinilla.addEventListener('click', (e) => {
+        // =====================================================================
+        // 10. ATAJOS DE TECLADO GENERALES
+        // =====================================================================
+        window.addEventListener('keydown', (e) => {
+            if (e.altKey && (e.key === '1' || e.code === 'Digit1')) {
                 e.preventDefault();
                 e.stopPropagation();
-                cortinilla.classList.toggle('activa');
-            });
+                aplicarClaseASeleccion('cl1');
+            }
+            if (e.altKey && (e.key === '2' || e.code === 'Digit2')) {
+                e.preventDefault();
+                e.stopPropagation();
+                aplicarClaseASeleccion('cl2');
+            }
+            if (e.altKey && (e.key === '3' || e.code === 'Digit3')) {
+                e.preventDefault();
+                e.stopPropagation();
+                aplicarNegritaNativa();
+            }
+            if (e.altKey && (e.key === '4' || e.code === 'Digit4')) {
+                e.preventDefault();
+                e.stopPropagation();
+                limpiarFormatoSeleccion();
+            }
+            if (e.altKey && (e.key === 'c' || e.key === 'C' || e.code === 'KeyC')) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (cortinilla) cortinilla.classList.toggle('activa');
+            }
+            if (e.altKey && (e.key === 't' || e.key === 'T' || e.code === 'KeyT')) {
+                e.preventDefault();
+                e.stopPropagation();
+                colapsarTemaAisladoAH3();
+            }
+            if (e.altKey && (e.key === 'ArrowUp' || e.code === 'ArrowUp')) {
+                e.preventDefault();
+                e.stopPropagation();
+                cambiarNivelJerarquico(-1);
+            }
+            if (e.altKey && (e.key === 'ArrowDown' || e.code === 'ArrowDown')) {
+                e.preventDefault();
+                e.stopPropagation();
+                cambiarNivelJerarquico(1);
+            }
+        }, true);
+
+        // =====================================================================
+        // 11. CONTROL DE ENLACES INTERNOS Y CIERRE DE VENTANA FLOTANTE
+        // =====================================================================
+        const ventanaFlotante = document.getElementById('ventana-flotante-rapida');
+        if (ventanaFlotante) {
+            const btnCerrarFlotante = ventanaFlotante.querySelector('.btn-cerrar-flotante');
+
+            function cerrarVentanaFlotante() {
+                requestAnimationFrame(() => {
+                    ventanaFlotante.classList.remove('activa');
+                    setTimeout(() => {
+                        const contenedorFlotante = document.getElementById('contenido-flotante-rapido');
+                        if (contenedorFlotante) contenedorFlotante.innerHTML = '';
+                    }, 50);
+                });
+            }
+
+            if (btnCerrarFlotante) {
+                btnCerrarFlotante.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    cerrarVentanaFlotante();
+                });
+            }
         }
 
-        barraCortinilla.addEventListener('mousedown', (e) => {
-            if (e.target.id === 'btn-cerrar-cortinilla') return;
-            
-            e.preventDefault();
-            arrastrandoCortina = true;
+        document.body.addEventListener('click', (e) => {
+            const enlace = e.target.closest('a');
+            if (!enlace) return;
 
-            const rect = cortinilla.getBoundingClientRect();
-            difX = e.clientX - rect.left;
-            difY = e.clientY - rect.top;
+            const href = enlace.getAttribute('href');
+            if (href && href.startsWith('#') && href.length > 1) {
+                const idDestino = href.substring(1);
+                const elementoDestino = document.getElementById(idDestino);
+
+                if (elementoDestino) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    let h1Actual = "", h2Actual = "", h3Actual = "";
+                    let cursor = elementoDestino.previousElementSibling || elementoDestino.parentElement;
+
+                    let saltos = 0;
+                    while (cursor && cursor !== mainContent && saltos < 50) {
+                        if (cursor.matches) {
+                            if (cursor.matches('h1') && !h1Actual) h1Actual = cursor.textContent;
+                            if (cursor.matches('h2') && !h2Actual) h2Actual = cursor.textContent;
+                            if (cursor.matches('h3') && !h3Actual) h3Actual = cursor.textContent;
+                        }
+                        cursor = cursor.previousElementSibling || cursor.parentElement;
+                        saltos++;
+                    }
+
+                    if (elementoDestino.matches('h3')) h3Actual = elementoDestino.textContent;
+                    if (elementoDestino.matches('h2')) h2Actual = elementoDestino.textContent;
+                    if (elementoDestino.matches('h1')) h1Actual = elementoDestino.textContent;
+
+                    let migasTexto = [];
+                    if (h1Actual) migasTexto.push(h1Actual);
+                    if (h2Actual) migasTexto.push(h2Actual);
+                    if (h3Actual) migasTexto.push(h3Actual);
+
+                    const contenedorRuta = document.getElementById('ruta-migas-flotante');
+                    if (contenedorRuta) {
+                        contenedorRuta.textContent = migasTexto.length > 0 ? migasTexto.join(' ➔ ') : 'Ubicación general';
+                    }
+
+                    const contenedorFlotante = document.getElementById('contenido-flotante-rapido');
+                    if (contenedorFlotante) {
+                        contenedorFlotante.innerHTML = '';
+
+                        requestAnimationFrame(() => {
+                            const clon = elementoDestino.cloneNode(true);
+                            clon.classList.remove('parrafo-oculto');
+
+                            const ocultosInternos = clon.querySelectorAll('.parrafo-oculto, .titulo-colapsado');
+                            for (let i = 0; i < ocultosInternos.length; i++) {
+                                ocultosInternos[i].classList.remove('parrafo-oculto', 'titulo-colapsado');
+                            }
+
+                            contenedorFlotante.appendChild(clon);
+
+                            const ventana = document.getElementById('ventana-flotante-rapida');
+                            if (ventana) {
+                                ventana.style.left = '50%';
+                                ventana.style.top = '50%';
+                                ventana.style.transform = 'translate(-50%, -50%)';
+                                ventana.classList.add('activa');
+                            }
+                        });
+                    }
+                }
+            }
         });
+
+        // =====================================================================
+        // 12. GESTIÓN DE ARRASTRE (DRAG & DROP) DE LA VENTANA FLOTANTE
+        // =====================================================================
+        const ventanaFlotanteDom = document.getElementById('ventana-flotante-rapida');
+        let estaArrastrando = false;
+        let inicioX, inicioY;
+
+        if (ventanaFlotanteDom) {
+            ventanaFlotanteDom.addEventListener('mousedown', (e) => {
+                if (e.target.classList.contains('btn-cerrar-flotante')) return;
+                estaArrastrando = true;
+                inicioX = e.clientX - ventanaFlotanteDom.offsetLeft;
+                inicioY = e.clientY - ventanaFlotanteDom.offsetTop;
+                ventanaFlotanteDom.style.transform = 'none';
+            });
+        }
 
         document.addEventListener('mousemove', (e) => {
-            if (!arrastrandoCortina) return;
-            e.preventDefault();
-
-            let nuevaX = e.clientX - difX;
-            let nuevaY = e.clientY - difY;
-
-            if (nuevaY < 0) nuevaY = 0;
-
-            cortinilla.style.left = nuevaX + 'px';
-            cortinilla.style.top = nuevaY + 'px';
-            cortinilla.style.right = 'auto';
-            cortinilla.style.bottom = 'auto';
+            if (!estaArrastrando || !ventanaFlotanteDom) return;
+            ventanaFlotanteDom.style.left = (e.clientX - inicioX) + 'px';
+            ventanaFlotanteDom.style.top = (e.clientY - inicioY) + 'px';
+            ventanaFlotanteDom.style.position = 'fixed';
         });
 
         document.addEventListener('mouseup', () => {
-            arrastrandoCortina = false;
+            estaArrastrando = false;
         });
-    }
-});
 
-// =====================================================================
-// 15 FUNCIÓN GLOBAL: COLAPSAR HASTA NIVEL H3 (UNIVERSAL)
-// =====================================================================
-function colapsarTemaAisladoAH3() {
-    const main = document.getElementById('main-content');
-    if (!main) return;
+        // =====================================================================
+        // 13. GESTIÓN DEL DICCIONARIO DESPLEGABLE DE DATA-TAGS
+        // =====================================================================
+        const selectTags = document.getElementById('select-tags-clave');
+        if (selectTags && mainContent) {
+            selectTags.addEventListener('click', (e) => e.stopPropagation());
+            selectTags.addEventListener('mousedown', (e) => e.stopPropagation());
 
-    const temaActivo = document.querySelector('h2.tema-activo');
+            function refrescarListaTags() {
+                const tagsEncontrados = new Set();
+                const elementosConTag = mainContent.querySelectorAll('h3[data-tag]');
 
-    requestAnimationFrame(() => {
-        if (temaActivo) {
-            // MODO TEMA AISLADO: Procesar únicamente los hermanos de este tema activo
-            temaActivo.classList.remove('parrafo-oculto', 'titulo-colapsado');
-
-            let hermano = temaActivo.nextElementSibling;
-            while (hermano) {
-                if (hermano.tagName && /^[Hh][12]$/.test(hermano.tagName)) break;
-
-                if (hermano.matches('h3')) {
-                    // Los H3 quedan VISIBLES pero MARCADOS COMO COLAPSADOS (listos para abrir)
-                    hermano.classList.remove('parrafo-oculto');
-                    hermano.classList.add('titulo-colapsado');
-                } else if (hermano.matches('h4, h5, h6')) {
-                    // Los subtítulos quedan OCULTOS y COLAPSADOS
-                    hermano.classList.add('parrafo-oculto', 'titulo-colapsado');
-                } else {
-                    // Párrafos, listas, tablas quedan OCULTOS
-                    hermano.classList.add('parrafo-oculto');
-                }
-
-                // Si hay elementos dentro de contenedores (divs de columnas)
-                if (hermano.matches('div')) {
-                    hermano.classList.remove('parrafo-oculto');
-                    hermano.querySelectorAll('h3').forEach(h3 => {
-                        h3.classList.remove('parrafo-oculto');
-                        h3.classList.add('titulo-colapsado');
+                elementosConTag.forEach(el => {
+                    const tags = el.getAttribute('data-tag').trim().split(/\s+/);
+                    tags.forEach(t => {
+                        if (t) tagsEncontrados.add(t);
                     });
-                    hermano.querySelectorAll('h4, h5, h6').forEach(sub => {
-                        sub.classList.add('parrafo-oculto', 'titulo-colapsado');
-                    });
-                    hermano.querySelectorAll('p, ul, ol, table').forEach(cont => {
-                        cont.classList.add('parrafo-oculto');
-                    });
-                }
+                });
 
-                hermano = hermano.nextElementSibling;
+                const tagsOrdenados = Array.from(tagsEncontrados).sort((a, b) => a.localeCompare(b));
+
+                selectTags.innerHTML = '<option value="">🏷️ Tags...</option>';
+                tagsOrdenados.forEach(tag => {
+                    const opt = document.createElement('option');
+                    opt.value = tag;
+                    opt.textContent = tag;
+                    selectTags.appendChild(opt);
+                });
             }
 
-            temaActivo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            refrescarListaTags();
 
-        } else {
-            // MODO VISTA GENERAL (Sin tema aislado): Procesar todo el main-content
-            // 1. Mostrar H1 y H2 abiertos
-            main.querySelectorAll('h1, h2').forEach(el => {
-                el.classList.remove('parrafo-oculto', 'titulo-colapsado');
+            selectTags.addEventListener('change', (e) => {
+                e.stopPropagation();
+                const tagSeleccionado = selectTags.value;
+                if (tagSeleccionado) {
+                    enfocarPuntoClave(tagSeleccionado);
+                    selectTags.value = "";
+                }
+            });
+        }
+
+        // =====================================================================
+        // 14. GESTIÓN DE LA CORTINILLA DESLIZABLE DE ESTUDIO (ROBUSTA)
+        // =====================================================================
+        const cortinilla = document.getElementById('cortinilla-estudio');
+        const barraCortinilla = document.getElementById('barra-arrastre-cortinilla');
+        const btnCortinilla = document.getElementById('btn-toggle-cortina');
+
+        if (cortinilla && barraCortinilla) {
+            let arrastrandoCortina = false;
+            let difX = 0;
+            let difY = 0;
+
+            if (btnCortinilla) {
+                btnCortinilla.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    cortinilla.classList.toggle('activa');
+                });
+            }
+
+            barraCortinilla.addEventListener('mousedown', (e) => {
+                if (e.target.id === 'btn-cerrar-cortinilla') return;
+
+                e.preventDefault();
+                arrastrandoCortina = true;
+
+                const rect = cortinilla.getBoundingClientRect();
+                difX = e.clientX - rect.left;
+                difY = e.clientY - rect.top;
             });
 
-            // 2. Mostrar H3 pero cerrados/colapsados
-            main.querySelectorAll('h3').forEach(el => {
-                el.classList.remove('parrafo-oculto');
-                el.classList.add('titulo-colapsado');
+            document.addEventListener('mousemove', (e) => {
+                if (!arrastrandoCortina) return;
+                e.preventDefault();
+
+                let nuevaX = e.clientX - difX;
+                let nuevaY = e.clientY - difY;
+
+                if (nuevaY < 0) nuevaY = 0;
+
+                cortinilla.style.left = nuevaX + 'px';
+                cortinilla.style.top = nuevaY + 'px';
+                cortinilla.style.right = 'auto';
+                cortinilla.style.bottom = 'auto';
             });
 
-            // 3. Ocultar H4, H5, H6 y dejarlos colapsados
-            main.querySelectorAll('h4, h5, h6').forEach(el => {
-                el.classList.add('parrafo-oculto', 'titulo-colapsado');
-            });
-
-            // 4. Ocultar todo el contenido de texto, listas y tablas
-            main.querySelectorAll('p, ul, ol, table').forEach(el => {
-                el.classList.add('parrafo-oculto');
+            document.addEventListener('mouseup', () => {
+                arrastrandoCortina = false;
             });
         }
     });
-}
 
-// =====================================================================
-// 16. FUNCIÓN GLOBAL: ENFOQUE QUIRÚRGICO MEDIANTE DATA-TAG
-// =====================================================================
-function enfocarPuntoClave(tagBuscado) {
-    const selectorTitulos = 'h1, h2, h3, h4, h5, h6';
-    const mainContent = document.getElementById('main-content');
-    if (!mainContent) return;
+    // =====================================================================
+    // 15 FUNCIÓN GLOBAL: COLAPSAR HASTA NIVEL H3 (UNIVERSAL)
+    // =====================================================================
+    function colapsarTemaAisladoAH3() {
+        const main = document.getElementById('main-content');
+        if (!main) return;
 
-    const listaH3 = Array.from(mainContent.querySelectorAll(`h3[data-tag~="${tagBuscado}"]`));
+        const temaActivo = document.querySelector('h2.tema-activo');
 
-    if (listaH3.length === 0) {
-        alert(`No se ha encontrado ninguna sección con data-tag="${tagBuscado}"`);
-        return;
+        requestAnimationFrame(() => {
+            if (temaActivo) {
+                // MODO TEMA AISLADO: Procesar únicamente los hermanos de este tema activo
+                temaActivo.classList.remove('parrafo-oculto', 'titulo-colapsado');
+
+                let hermano = temaActivo.nextElementSibling;
+                while (hermano) {
+                    if (hermano.tagName && /^[Hh][12]$/.test(hermano.tagName)) break;
+
+                    if (hermano.matches('h3')) {
+                        // Los H3 quedan VISIBLES pero MARCADOS COMO COLAPSADOS (listos para abrir)
+                        hermano.classList.remove('parrafo-oculto');
+                        hermano.classList.add('titulo-colapsado');
+                    } else if (hermano.matches('h4, h5, h6')) {
+                        // Los subtítulos quedan OCULTOS y COLAPSADOS
+                        hermano.classList.add('parrafo-oculto', 'titulo-colapsado');
+                    } else {
+                        // Párrafos, listas, tablas quedan OCULTOS
+                        hermano.classList.add('parrafo-oculto');
+                    }
+
+                    // Si hay elementos dentro de contenedores (divs de columnas)
+                    if (hermano.matches('div')) {
+                        hermano.classList.remove('parrafo-oculto');
+                        hermano.querySelectorAll('h3').forEach(h3 => {
+                            h3.classList.remove('parrafo-oculto');
+                            h3.classList.add('titulo-colapsado');
+                        });
+                        hermano.querySelectorAll('h4, h5, h6').forEach(sub => {
+                            sub.classList.add('parrafo-oculto', 'titulo-colapsado');
+                        });
+                        hermano.querySelectorAll('p, ul, ol, table').forEach(cont => {
+                            cont.classList.add('parrafo-oculto');
+                        });
+                    }
+
+                    hermano = hermano.nextElementSibling;
+                }
+
+                temaActivo.scrollIntoView({behavior: 'smooth', block: 'start'});
+
+            } else {
+                // MODO VISTA GENERAL (Sin tema aislado): Procesar todo el main-content
+                // 1. Mostrar H1 y H2 abiertos
+                main.querySelectorAll('h1, h2').forEach(el => {
+                    el.classList.remove('parrafo-oculto', 'titulo-colapsado');
+                });
+
+                // 2. Mostrar H3 pero cerrados/colapsados
+                main.querySelectorAll('h3').forEach(el => {
+                    el.classList.remove('parrafo-oculto');
+                    el.classList.add('titulo-colapsado');
+                });
+
+                // 3. Ocultar H4, H5, H6 y dejarlos colapsados
+                main.querySelectorAll('h4, h5, h6').forEach(el => {
+                    el.classList.add('parrafo-oculto', 'titulo-colapsado');
+                });
+
+                // 4. Ocultar todo el contenido de texto, listas y tablas
+                main.querySelectorAll('p, ul, ol, table').forEach(el => {
+                    el.classList.add('parrafo-oculto');
+                });
+            }
+        });
     }
 
-    const todosH1 = Array.from(mainContent.querySelectorAll('h1'));
-    const todosH2 = Array.from(mainContent.querySelectorAll('h2'));
+    // =====================================================================
+    // 16. FUNCIÓN GLOBAL: ENFOQUE QUIRÚRGICO MEDIANTE DATA-TAG
+    // =====================================================================
+    function enfocarPuntoClave(tagBuscado) {
+        const selectorTitulos = 'h1, h2, h3, h4, h5, h6';
+        const mainContent = document.getElementById('main-content');
+        if (!mainContent) return;
 
-    requestAnimationFrame(() => {
-        document.body.classList.remove('modo-memorizar', 'modo-negrita');
-        document.querySelectorAll('h2.tema-activo').forEach(h => h.classList.remove('tema-activo'));
+        const listaH3 = Array.from(mainContent.querySelectorAll(`h3[data-tag~="${tagBuscado}"]`));
 
-        Array.from(mainContent.children).forEach(el => {
-            el.classList.add('parrafo-oculto');
-            if (el.matches(selectorTitulos)) {
-                el.classList.add('titulo-colapsado');
-            }
-        });
+        if (listaH3.length === 0) {
+            alert(`No se ha encontrado ninguna sección con data-tag="${tagBuscado}"`);
+            return;
+        }
 
-        listaH3.forEach(h3 => {
-            const h1Padre = todosH1.filter(h1 => 
-                (h1.compareDocumentPosition(h3) & Node.DOCUMENT_POSITION_FOLLOWING)
-            ).pop();
-            const h2Padre = todosH2.filter(h2 => 
-                (h2.compareDocumentPosition(h3) & Node.DOCUMENT_POSITION_FOLLOWING)
-            ).pop();
+        const todosH1 = Array.from(mainContent.querySelectorAll('h1'));
+        const todosH2 = Array.from(mainContent.querySelectorAll('h2'));
 
-            if (h1Padre) h1Padre.classList.remove('parrafo-oculto', 'titulo-colapsado');
-            if (h2Padre) h2Padre.classList.remove('parrafo-oculto', 'titulo-colapsado');
+        requestAnimationFrame(() => {
+            document.body.classList.remove('modo-memorizar', 'modo-negrita');
+            document.querySelectorAll('h2.tema-activo').forEach(h => h.classList.remove('tema-activo'));
 
-            let contenedorTema = h3.parentElement;
-            while (contenedorTema && contenedorTema !== mainContent) {
-                contenedorTema.classList.remove('parrafo-oculto');
-                contenedorTema = contenedorTema.parentElement;
-            }
-        });
-
-        const contenedoresVisibles = mainContent.querySelectorAll('div:not(.parrafo-oculto)');
-        contenedoresVisibles.forEach(div => {
-            Array.from(div.children).forEach(hijo => {
-                if (hijo.matches('h3')) {
-                    hijo.classList.remove('parrafo-oculto');
-                    hijo.classList.add('titulo-colapsado');
-                } else {
-                    hijo.classList.add('parrafo-oculto');
+            Array.from(mainContent.children).forEach(el => {
+                el.classList.add('parrafo-oculto');
+                if (el.matches(selectorTitulos)) {
+                    el.classList.add('titulo-colapsado');
                 }
             });
 
             listaH3.forEach(h3 => {
-                if (h3.parentElement === div) {
-                    h3.classList.remove('titulo-colapsado', 'parrafo-oculto');
-                    
-                    let hermano = h3.nextElementSibling;
-                    while (hermano) {
-                        if (hermano.matches && hermano.matches(selectorTitulos)) {
-                            const nivel = parseInt(hermano.tagName.substring(1));
-                            if (nivel <= 3) break;
+                const h1Padre = todosH1.filter(h1 =>
+                    (h1.compareDocumentPosition(h3) & Node.DOCUMENT_POSITION_FOLLOWING)
+                ).pop();
+                const h2Padre = todosH2.filter(h2 =>
+                    (h2.compareDocumentPosition(h3) & Node.DOCUMENT_POSITION_FOLLOWING)
+                ).pop();
+
+                if (h1Padre) h1Padre.classList.remove('parrafo-oculto', 'titulo-colapsado');
+                if (h2Padre) h2Padre.classList.remove('parrafo-oculto', 'titulo-colapsado');
+
+                let contenedorTema = h3.parentElement;
+                while (contenedorTema && contenedorTema !== mainContent) {
+                    contenedorTema.classList.remove('parrafo-oculto');
+                    contenedorTema = contenedorTema.parentElement;
+                }
+            });
+
+            const contenedoresVisibles = mainContent.querySelectorAll('div:not(.parrafo-oculto)');
+            contenedoresVisibles.forEach(div => {
+                Array.from(div.children).forEach(hijo => {
+                    if (hijo.matches('h3')) {
+                        hijo.classList.remove('parrafo-oculto');
+                        hijo.classList.add('titulo-colapsado');
+                    } else {
+                        hijo.classList.add('parrafo-oculto');
+                    }
+                });
+
+                listaH3.forEach(h3 => {
+                    if (h3.parentElement === div) {
+                        h3.classList.remove('titulo-colapsado', 'parrafo-oculto');
+
+                        let hermano = h3.nextElementSibling;
+                        while (hermano) {
+                            if (hermano.matches && hermano.matches(selectorTitulos)) {
+                                const nivel = parseInt(hermano.tagName.substring(1));
+                                if (nivel <= 3) break;
+                            }
+                            hermano.classList.remove('parrafo-oculto');
+                            if (hermano.matches(selectorTitulos)) {
+                                hermano.classList.remove('titulo-colapsado');
+                            }
+                            hermano = hermano.nextElementSibling;
                         }
-                        hermano.classList.remove('parrafo-oculto');
-                        if (hermano.matches(selectorTitulos)) {
-                            hermano.classList.remove('titulo-colapsado');
-                        }
-                        hermano = hermano.nextElementSibling;
+                    }
+                });
+            });
+
+            listaH3[0].scrollIntoView({behavior: 'smooth', block: 'start'});
+        });
+    }
+
+    // =====================================================================
+    // 17. FUNCIONES GLOBALES: MODAL UNIVERSAL Y COLAPSO INICIAL DE ARRANQUE
+    // =====================================================================
+    window.abrirModalConContenido = function (idElementoOriginal) {
+        const elementoOriginal = document.getElementById(idElementoOriginal);
+        const contenedorModal = document.getElementById('contenedor-tabla-modal');
+        const modal = document.getElementById('modal-generico-esquema');
+
+        if (!elementoOriginal || !contenedorModal || !modal) return;
+
+        contenedorModal.innerHTML = '';
+        const elementoClonado = elementoOriginal.cloneNode(true);
+        elementoClonado.classList.remove('parrafo-oculto');
+        contenedorModal.appendChild(elementoClonado);
+        modal.classList.add('tarjeta-activa');
+    };
+
+    function colapsarInicial() {
+        const main = document.getElementById('main-content');
+        if (!main) return;
+
+        const idFijo = localStorage.getItem('apuntes_tema_inicial_fijo') || "";
+
+        requestAnimationFrame(() => {
+            Array.from(main.children).forEach(el => {
+                if (el.matches('h1, h2')) {
+                    el.classList.remove('parrafo-oculto', 'titulo-colapsado');
+                } else {
+                    el.classList.add('parrafo-oculto');
+                    if (el.matches('h3, h4, h5, h6')) {
+                        el.classList.add('titulo-colapsado');
                     }
                 }
             });
-        });
 
-        listaH3[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-}
-
-// =====================================================================
-// 17. FUNCIONES GLOBALES: MODAL UNIVERSAL Y COLAPSO INICIAL DE ARRANQUE
-// =====================================================================
-window.abrirModalConContenido = function(idElementoOriginal) {
-    const elementoOriginal = document.getElementById(idElementoOriginal);
-    const contenedorModal = document.getElementById('contenedor-tabla-modal');
-    const modal = document.getElementById('modal-generico-esquema');
-
-    if (!elementoOriginal || !contenedorModal || !modal) return;
-
-    contenedorModal.innerHTML = '';
-    const elementoClonado = elementoOriginal.cloneNode(true);
-    elementoClonado.classList.remove('parrafo-oculto');
-    contenedorModal.appendChild(elementoClonado);
-    modal.classList.add('tarjeta-activa');
-};
-
-function colapsarInicial() {
-    const main = document.getElementById('main-content');
-    if (!main) return;
-
-    const idFijo = localStorage.getItem('apuntes_tema_inicial_fijo') || "";
-
-    requestAnimationFrame(() => {
-        Array.from(main.children).forEach(el => {
-            if (el.matches('h1, h2')) {
-                el.classList.remove('parrafo-oculto', 'titulo-colapsado');
-            } else {
-                el.classList.add('parrafo-oculto');
-                if (el.matches('h3, h4, h5, h6')) {
-                    el.classList.add('titulo-colapsado');
-                }
-            }
-        });
-
-        if (idFijo !== "") {
-            setTimeout(() => {
-                const temaH2 = document.getElementById(idFijo);
-                if (temaH2 && temaH2.matches('h2')) {
-                    temaH2.classList.remove('titulo-colapsado', 'parrafo-oculto');
-                    let hermano = temaH2.nextElementSibling;
-                    while (hermano) {
-                        if (hermano.tagName && /^[Hh][12]$/.test(hermano.tagName)) break;
-                        hermano.classList.remove('parrafo-oculto');
-                        if (hermano.matches('h3, h4, h5, h6')) {
-                            hermano.classList.remove('titulo-colapsado');
+            if (idFijo !== "") {
+                setTimeout(() => {
+                    const temaH2 = document.getElementById(idFijo);
+                    if (temaH2 && temaH2.matches('h2')) {
+                        temaH2.classList.remove('titulo-colapsado', 'parrafo-oculto');
+                        let hermano = temaH2.nextElementSibling;
+                        while (hermano) {
+                            if (hermano.tagName && /^[Hh][12]$/.test(hermano.tagName)) break;
+                            hermano.classList.remove('parrafo-oculto');
+                            if (hermano.matches('h3, h4, h5, h6')) {
+                                hermano.classList.remove('titulo-colapsado');
+                            }
+                            hermano = hermano.nextElementSibling;
                         }
-                        hermano = hermano.nextElementSibling;
+                        temaH2.scrollIntoView({behavior: 'smooth', block: 'start'});
                     }
-                    temaH2.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
-            }, 50);
-            return;
-        }
-
-        window.scrollTo(0, 0);
-    });
-}
-
-// =====================================================================
-// 18. FUNCIÓN GLOBAL: ALTERAR NIVEL JERÁRQUICO DE UN ENCABEZADO (H1-H6)
-// =====================================================================
-function cambiarNivelJerarquico(delta) {
-    const mainContent = document.getElementById('main-content');
-    if (!mainContent) return;
-
-    let tituloObjetivo = null;
-
-    // 1. Intentar detectar si el usuario está editando o seleccionando dentro de un título
-    const seleccion = window.getSelection();
-    if (seleccion && seleccion.rangeCount > 0) {
-        const nodo = seleccion.anchorNode;
-        if (nodo) {
-            const el = nodo.nodeType === Node.ELEMENT_NODE ? nodo : nodo.parentElement;
-            tituloObjetivo = el ? el.closest('h1, h2, h3, h4, h5, h6') : null;
-        }
-    }
-
-    // 2. Si no hay selección, buscar el título más próximo al centro visual de la pantalla
-    if (!tituloObjetivo) {
-        const titulosVisibles = Array.from(mainContent.querySelectorAll('h1, h2, h3, h4, h5, h6'))
-            .filter(t => !t.classList.contains('parrafo-oculto'));
-
-        if (titulosVisibles.length === 0) return;
-
-        let menorDistancia = Infinity;
-        const centroY = window.innerHeight / 2;
-
-        titulosVisibles.forEach(t => {
-            const rect = t.getBoundingClientRect();
-            const centroT = rect.top + (rect.height / 2);
-            const dist = Math.abs(centroY - centroT);
-            if (dist < menorDistancia) {
-                menorDistancia = dist;
-                tituloObjetivo = t;
+                }, 50);
+                return;
             }
+
+            window.scrollTo(0, 0);
         });
     }
 
-    if (!tituloObjetivo) return;
+    // =====================================================================
+    // 18. FUNCIÓN GLOBAL: ALTERAR NIVEL JERÁRQUICO DE UN ENCABEZADO (H1-H6)
+    // =====================================================================
+    function cambiarNivelJerarquico(delta) {
+        const mainContent = document.getElementById('main-content');
+        if (!mainContent) return;
 
-    const tagActual = tituloObjetivo.tagName.toLowerCase();
-    const nivelActual = parseInt(tagActual.substring(1));
-    const nuevoNivel = nivelActual + delta;
+        let tituloObjetivo = null;
 
-    // Restringir entre H2 y H6 (evitar convertir secciones en H1 accidentales)
-    if (nuevoNivel < 2 || nuevoNivel > 6) return;
+        // 1. Intentar detectar si el usuario está editando o seleccionando dentro de un título
+        const seleccion = window.getSelection();
+        if (seleccion && seleccion.rangeCount > 0) {
+            const nodo = seleccion.anchorNode;
+            if (nodo) {
+                const el = nodo.nodeType === Node.ELEMENT_NODE ? nodo : nodo.parentElement;
+                tituloObjetivo = el ? el.closest('h1, h2, h3, h4, h5, h6') : null;
+            }
+        }
 
-    // Registrar en el historial para permitir deshacer con Ctrl + Z
-    if (typeof guardarEstadoHistorial === 'function') {
-        guardarEstadoHistorial();
+        // 2. Si no hay selección, buscar el título más próximo al centro visual de la pantalla
+        if (!tituloObjetivo) {
+            const titulosVisibles = Array.from(mainContent.querySelectorAll('h1, h2, h3, h4, h5, h6'))
+                .filter(t => !t.classList.contains('parrafo-oculto'));
+
+            if (titulosVisibles.length === 0) return;
+
+            let menorDistancia = Infinity;
+            const centroY = window.innerHeight / 2;
+
+            titulosVisibles.forEach(t => {
+                const rect = t.getBoundingClientRect();
+                const centroT = rect.top + (rect.height / 2);
+                const dist = Math.abs(centroY - centroT);
+                if (dist < menorDistancia) {
+                    menorDistancia = dist;
+                    tituloObjetivo = t;
+                }
+            });
+        }
+
+        if (!tituloObjetivo) return;
+
+        const tagActual = tituloObjetivo.tagName.toLowerCase();
+        const nivelActual = parseInt(tagActual.substring(1));
+        const nuevoNivel = nivelActual + delta;
+
+        // Restringir entre H2 y H6 (evitar convertir secciones en H1 accidentales)
+        if (nuevoNivel < 2 || nuevoNivel > 6) return;
+
+        // Registrar en el historial para permitir deshacer con Ctrl + Z
+        if (typeof guardarEstadoHistorial === 'function') {
+            guardarEstadoHistorial();
+        }
+
+        requestAnimationFrame(() => {
+            const nuevoTag = `h${nuevoNivel}`;
+            const nuevoElemento = document.createElement(nuevoTag);
+
+            // Clonar atributos intactos (id, clases, estilos, data-tag, etc.)
+            Array.from(tituloObjetivo.attributes).forEach(attr => {
+                nuevoElemento.setAttribute(attr.name, attr.value);
+            });
+
+            // Transferir contenido íntegro (etiquetas span, b, links, etc.)
+            nuevoElemento.innerHTML = tituloObjetivo.innerHTML;
+
+            // Reemplazar el elemento viejo por el nuevo en su posición exacta del DOM
+            tituloObjetivo.parentNode.replaceChild(nuevoElemento, tituloObjetivo);
+
+            // Feedback visual temporal para confirmar el cambio
+            nuevoElemento.style.transition = 'outline 0.15s ease';
+            nuevoElemento.style.outline = '2px dashed #0284c7';
+            setTimeout(() => {
+                nuevoElemento.style.outline = '';
+            }, 350);
+        });
     }
 
-    requestAnimationFrame(() => {
-        const nuevoTag = `h${nuevoNivel}`;
-        const nuevoElemento = document.createElement(nuevoTag);
-
-        // Clonar atributos intactos (id, clases, estilos, data-tag, etc.)
-        Array.from(tituloObjetivo.attributes).forEach(attr => {
-            nuevoElemento.setAttribute(attr.name, attr.value);
-        });
-
-        // Transferir contenido íntegro (etiquetas span, b, links, etc.)
-        nuevoElemento.innerHTML = tituloObjetivo.innerHTML;
-
-        // Reemplazar el elemento viejo por el nuevo en su posición exacta del DOM
-        tituloObjetivo.parentNode.replaceChild(nuevoElemento, tituloObjetivo);
-
-        // Feedback visual temporal para confirmar el cambio
-        nuevoElemento.style.transition = 'outline 0.15s ease';
-        nuevoElemento.style.outline = '2px dashed #0284c7';
-        setTimeout(() => {
-            nuevoElemento.style.outline = '';
-        }, 350);
+    window.addEventListener('DOMContentLoaded', () => {
+        colapsarInicial();
     });
-}
-
-window.addEventListener('DOMContentLoaded', () => {
-    colapsarInicial();
-});
 </script>

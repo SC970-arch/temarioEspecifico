@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="es"><head>
+<html lang="es">
+
+<head>
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
- </head>
+</head>
 
 <body>
 
@@ -12,29 +14,37 @@
 	<!-- MODAL GENÉRICO ÚNICO -->
 	<div id="modal-generico-esquema" class="tarjeta-modal-overlay" onclick="this.classList.remove('tarjeta-activa');">
 		<div class="tarjeta-modal-contenido" onclick="event.stopPropagation();">
-			<button type="button" class="btn-cerrar-tarjeta" onclick="document.getElementById('modal-generico-esquema').classList.remove('tarjeta-activa');">✕</button>
+			<button type="button" class="btn-cerrar-tarjeta"
+				onclick="document.getElementById('modal-generico-esquema').classList.remove('tarjeta-activa');">✕</button>
 			<div id="contenedor-tabla-modal"></div>
 		</div>
 	</div>
-	
+
 	<!-- CONTENIDO PRINCIPAL -->
-<main id="main-content"></main>
+	<main id="main-content"></main>
 
-<!-- VENTANA FLOTANTE RÁPIDA -->
-<div id="ventana-flotante-rapida" style="left: 50%; top: 50%; transform: translate(-50%, -50%); position: fixed;">
-	<button type="button" class="btn-cerrar-flotante" onclick="document.getElementById('ventana-flotante-rapida').classList.remove('activa');">✕</button>
-	<div id="ruta-migas-flotante" style="font-size: 8pt; color: #0284c7; font-weight: bold; margin-bottom: 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">Resúmenes ➔ Resúmenes</div>
-	<div id="contenido-flotante-rapido"></div>
-</div>
+	<!-- VENTANA FLOTANTE RÁPIDA -->
+	<div id="ventana-flotante-rapida" style="left: 50%; top: 50%; transform: translate(-50%, -50%); position: fixed;">
+		<button type="button" class="btn-cerrar-flotante"
+			onclick="document.getElementById('ventana-flotante-rapida').classList.remove('activa');">✕</button>
+		<div id="ruta-migas-flotante"
+			style="font-size: 8pt; color: #0284c7; font-weight: bold; margin-bottom: 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">
+			Resúmenes ➔ Resúmenes</div>
+		<div id="contenido-flotante-rapido"></div>
+	</div>
 
-<!-- MÁSCARA / CORTINILLA PARA MEMORIZAR -->
-<div id="cortinilla-estudio" contenteditable="false" style="inset: 534.75px auto auto 707.188px; width: 424px; height: 215px;">
-    <div id="barra-arrastre-cortinilla" contenteditable="false">
-        <span>👁️ Cortinilla de Estudio</span>
-        <button type="button" id="btn-cerrar-cortinilla" onclick="document.getElementById('cortinilla-estudio').classList.remove('activa');">✕</button>
-    </div>
-    <div id="cuerpo-cortinilla"></div>
-</div>
+	<!-- MÁSCARA / CORTINILLA PARA MEMORIZAR -->
+	<div id="cortinilla-estudio" contenteditable="false"
+		style="inset: 534.75px auto auto 707.188px; width: 424px; height: 215px;">
+		<div id="barra-arrastre-cortinilla" contenteditable="false">
+			<span>👁️ Cortinilla de Estudio</span>
+			<button type="button" id="btn-cerrar-cortinilla"
+				onclick="document.getElementById('cortinilla-estudio').classList.remove('activa');">✕</button>
+		</div>
+		<div id="cuerpo-cortinilla"></div>
+	</div>
 
 
-</body></html>
+</body>
+
+</html>
